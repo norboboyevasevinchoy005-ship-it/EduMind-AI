@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMind AI — PISA & TIMSS Platformasi</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 0; padding: 16px; color: #1e293b; }
+    .container { max-width: 850px; margin: auto; }
+    .header { background: #1d4ed8; color: white; padding: 20px; border-radius: 12px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: none; border-radius: 8px; background: #e2e8f0; cursor: pointer; font-weight: bold; }
+    .tab-btn.active { background: #1d4ed8; color: white; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .hidden { display: none; }
+    input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; margin-top: 6px; }
+    .btn { background: #1d4ed8; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+    .option { display: block; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .ok { color: #15803d; font-weight: bold; }
+    .bad { color: #b91c1c; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h2>EduMind AI</h2>
+    <p>PISA va TIMSS xalqaro baholash dasturlari asosida matematik savodxonlik platformasi</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('practice', this)">1. Interaktiv mashqlar</button>
+    <button class="tab-btn" onclick="showTab('tutor', this)">2. AI Repetitor</button>
+    <button class="tab-btn" onclick="showTab('dashboard', this)">3. Tahlil paneli</button>
+  </div>
+
+  <div id="practice" class="card">
+    <h3>O‘quvchi ma’lumoti va testlar</h3>
+    <label>O‘quvchi ism-familiyasi:</label>
+    <input type="text" id="studentName" placeholder="Masalan: Karimov Ali (7-A sinf)" />
+    <hr />
+    {% for q in questions %}
+      <div style="margin-bottom: 16px;">
+        <p><strong>{{ loop.index }}. [{{ q.type }} — {{ q.topic }}]</strong><br>{{ q.question }}</p>
+        {% for opt in q.options %}
+          <label class="option">
+            <input type="radio" name="q_{{ q.id }}" value="{{ opt }}"> {{ opt }}
+          </label>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn" onclick="submitQuiz()">Natijani tekshirish</button>
+    <div id="quizResult" style="margin-top: 16px;"></div>
+  </div>
+
+  <div id="tutor" class="card hidden">
+    <h3>AI Matematik Repetitor</h3>
+    <p>PISA yoki TIMSS masalasi bo‘yicha savolingizni yozing:</p>
+    <textarea id="aiQuestion" rows="3" placeholder="Masalan: Foizli masalalarni qanday tez yechish mumkin?"></textarea>
+    <button class="btn" onclick="askAI()">Savol yuborish</button>
+    <pre id="aiReply" style="white-space: pre-wrap; background: #f8fafc; padding: 12px; border-radius: 8px; margin-top: 12px;"></pre>
+  </div>
+
+  <div id="dashboard" class="card hidden">
+    <h3>O‘qituvchi va tahlil paneli</h3>
+    <p id="avgStat">Yuklanmoqda...</p>
+    <table>
+      <thead>
+        <tr>
+          <th>O‘quvchi</th>
+          <th>Ball</th>
+          <th>Foiz</th>
+          <th>Vaqt</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function showTab(tabId, btn) {
+  ['practice', 'tutor', 'dashboard'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.remove('hidden');
+  btn.classList.add('active');
+  if (tabId === 'dashboard') loadDashboard();
+}
+
+async function submitQuiz() {
+  const student_name = document.getElementById('studentName').value;
+  const answers = {};
+  document.querySelectorAll('input[type="radio"]:checked').forEach(el => {
+    const qid = el.name.replace('q_', '');
+    answers[qid] = el.value;
+  });
+
+  const res = await fetch('/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_name, answers })
+  });
+  const data = await res.json();
+
+  let html = `<h4>Natija: ${data.score} / ${data.total} (${data.percent}%)</h4>`;
+  data.details.forEach(d => {
+    html += `<p class="${d.correct ? 'ok' : 'bad'}">Savol #${d.id} (${d.topic}): ${d.correct ? 'To‘g‘ri' : 'Noto‘g‘ri (To‘g‘ri javob: ' + d.correct_answer + ')'}<br><small style="color:#334155;">Izoh: ${d.explanation}</small></p>`;
+  });
+  document.getElementById('quizResult').innerHTML = html;
+}
+
+async function askAI() {
+  const question = document.getElementById('aiQuestion').value;
+  const res = await fetch('/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question })
+  });
+  const data = await res.json();
+  document.getElementById('aiReply').innerText = data.reply;
+}
+
+async function loadDashboard() {
+  const res = await fetch('/results');
+  const rows = await res.json();
+  const tbody = document.getElementById('resultsTable');
+  tbody.innerHTML = '';
+  if (!rows.length) {
+    document.getElementById('avgStat').innerText = 'Hozircha natijalar yo‘q.';
+    return;
+  }
+  let sum = 0;
+  rows.forEach(r => {
+    sum += r.percent;
+    tbody.innerHTML += `<tr><td>${r.student_name}</td><td>${r.score}/${r.total}</td><td>${r.percent}%</td><td>${r.time}</td></tr>`;
+  });
+  const avg = (sum / rows.length).toFixed(1);
+  document.getElementById('avgStat').innerHTML = `<strong>Jami urinishlar:</strong> ${rows.length} ta | <strong>O‘rtacha o‘zlashtirish:</strong> ${avg}%`;
+}
+</script>
+</body>
+</html>
