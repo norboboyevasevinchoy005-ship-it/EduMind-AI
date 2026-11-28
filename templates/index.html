@@ -3,142 +3,216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMind AI — PISA & TIMSS Platformasi</title>
+  <title>EduMind AI — PISA & TIMSS</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 0; padding: 16px; color: #1e293b; }
-    .container { max-width: 850px; margin: auto; }
-    .header { background: #1d4ed8; color: white; padding: 20px; border-radius: 12px; margin-bottom: 16px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn { padding: 10px 16px; border: none; border-radius: 8px; background: #e2e8f0; cursor: pointer; font-weight: bold; }
-    .tab-btn.active { background: #1d4ed8; color: white; }
-    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    .hidden { display: none; }
-    input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; margin-top: 6px; }
-    .btn { background: #1d4ed8; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
-    .option { display: block; margin: 6px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
-    th { background: #f1f5f9; }
-    .ok { color: #15803d; font-weight: bold; }
-    .bad { color: #b91c1c; font-weight: bold; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.5; }
+    header { background: #1e293b; padding: 16px; border-bottom: 1px solid #334155; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    h2 { margin-top: 0; font-size: 18px; color: #f1f5f9; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #0369a1; }
+    button.active { background: #16a34a; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 10px; margin: 6px 0 10px; font-size: 14px; }
+    .problem-item { border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #0f172a; }
+    .badge { display: inline-block; background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 6px; font-size: 12px; margin-right: 6px; }
+    .opt { display: block; margin: 6px 0; cursor: pointer; }
+    .feedback { margin-top: 10px; padding: 10px; border-radius: 8px; background: #1e293b; border-left: 4px solid #38bdf8; white-space: pre-line; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .mini-card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+    .mini-card a { color: #38bdf8; text-decoration: none; font-weight: bold; }
+    .slide-box { display: none; margin-top: 10px; padding: 10px; background: #1e293b; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #334155; padding: 8px; text-align: left; }
+    th { background: #0f172a; }
   </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h2>EduMind AI</h2>
-    <p>PISA va TIMSS xalqaro baholash dasturlari asosida matematik savodxonlik platformasi</p>
-  </div>
+  <header>
+    <div class="container" style="padding:0;">
+      <h1>EduMind AI</h1>
+      <p class="sub">PISA va TIMSS matematik savodxonlik platformasi (5–11-sinflar)</p>
+    </div>
+  </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('practice', this)">1. Interaktiv mashqlar</button>
-    <button class="tab-btn" onclick="showTab('tutor', this)">2. AI Repetitor</button>
-    <button class="tab-btn" onclick="showTab('dashboard', this)">3. Tahlil paneli</button>
-  </div>
+  <div class="container">
+    <div class="card">
+      <h2>Sinflar kesimi filtri</h2>
+      <div class="filters">
+        <button class="grade-btn active" data-grade="ALL" onclick="filterGrade('ALL', this)">Barcha sinflar</button>
+        <button class="grade-btn" data-grade="5-6" onclick="filterGrade('5-6', this)">5–6-sinf</button>
+        <button class="grade-btn" data-grade="7-8" onclick="filterGrade('7-8', this)">7–8-sinf</button>
+        <button class="grade-btn" data-grade="9-11" onclick="filterGrade('9-11', this)">9–11-sinf</button>
+      </div>
+      <label for="studentName">O‘quvchi ismi:</label>
+      <input id="studentName" type="text" placeholder="Masalan: Sevinchoy" />
+    </div>
 
-  <div id="practice" class="card">
-    <h3>O‘quvchi ma’lumoti va testlar</h3>
-    <label>O‘quvchi ism-familiyasi:</label>
-    <input type="text" id="studentName" placeholder="Masalan: Karimov Ali (7-A sinf)" />
-    <hr />
-    {% for q in questions %}
-      <div style="margin-bottom: 16px;">
-        <p><strong>{{ loop.index }}. [{{ q.type }} — {{ q.topic }}]</strong><br>{{ q.question }}</p>
-        {% for opt in q.options %}
-          <label class="option">
-            <input type="radio" name="q_{{ q.id }}" value="{{ opt }}"> {{ opt }}
+    <div class="card">
+      <h2>PISA va TIMSS masalalari</h2>
+      <div id="problemsList">
+        {% for p in problems %}
+        <div class="problem-item filterable" data-grade="{{ p.grade }}">
+          <div>
+            <span class="badge">{{ p.grade }}-sinf</span>
+            <span class="badge">{{ p.program }}</span>
+            <span class="badge">{{ p.topic }}</span>
+          </div>
+          <h3 style="margin:8px 0 6px; font-size:16px;">{{ p.title }}</h3>
+          <p style="margin:0 0 8px;">{{ p.question }}</p>
+          {% for opt in p.options %}
+          <label class="opt">
+            <input type="radio" name="prob_{{ p.id }}" value="{{ opt }}" /> {{ opt }}
           </label>
+          {% endfor %}
+          <button onclick="submitAnswer({{ p.id }})">Javobni tekshirish</button>
+          <div id="fb_{{ p.id }}" class="feedback" style="display:none;"></div>
+        </div>
         {% endfor %}
       </div>
-    {% endfor %}
-    <button class="btn" onclick="submitQuiz()">Natijani tekshirish</button>
-    <div id="quizResult" style="margin-top: 16px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Videodarslar</h2>
+      <div class="grid-2">
+        {% for v in videos %}
+        <div class="mini-card filterable" data-grade="{{ v.grade }}">
+          <span class="badge">{{ v.grade }}-sinf</span>
+          <span class="badge">{{ v.program }}</span>
+          <h3 style="margin:8px 0 6px; font-size:16px;">{{ v.title }}</h3>
+          <p style="margin:0 0 10px; color:#cbd5e1;">{{ v.desc }}</p>
+          <a href="{{ v.url }}" target="_blank" rel="noopener">Videodarsni ochish →</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Mavzuga mos taqdimotlar</h2>
+      <div class="grid-2">
+        {% for pr in presentations %}
+        <div class="mini-card filterable" data-grade="{{ pr.grade }}">
+          <span class="badge">{{ pr.grade }}-sinf</span>
+          <span class="badge">{{ pr.program }}</span>
+          <h3 style="margin:8px 0 6px; font-size:16px;">{{ pr.title }}</h3>
+          <p style="margin:0 0 10px; color:#cbd5e1;">{{ pr.summary }}</p>
+          <button onclick="toggleSlides({{ loop.index }})">Slaydlarni ko‘rish</button>
+          <div id="slides_{{ loop.index }}" class="slide-box">
+            <ul style="margin:0; padding-left:18px;">
+              {% for s in pr.slides %}
+              <li>{{ s }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>AI Repetitor</h2>
+      <textarea id="tutorPrompt" rows="3" placeholder="Masalan: Foiz masalasini qanday oson yechish mumkin?"></textarea>
+      <button onclick="askTutor()">Tushuntirish olish</button>
+      <div id="tutorReply" class="feedback" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Natijalar jadvali</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>O‘quvchi</th>
+            <th>Sinf</th>
+            <th>Masala</th>
+            <th>Javob</th>
+            <th>Holat</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          {% for r in results %}
+          <tr>
+            <td>{{ r.student }}</td>
+            <td>{{ r.grade }}</td>
+            <td>{{ r.title }}</td>
+            <td>{{ r.selected }}</td>
+            <td>{{ "To‘g‘ri" if r.correct else "Xato" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <div id="tutor" class="card hidden">
-    <h3>AI Matematik Repetitor</h3>
-    <p>PISA yoki TIMSS masalasi bo‘yicha savolingizni yozing:</p>
-    <textarea id="aiQuestion" rows="3" placeholder="Masalan: Foizli masalalarni qanday tez yechish mumkin?"></textarea>
-    <button class="btn" onclick="askAI()">Savol yuborish</button>
-    <pre id="aiReply" style="white-space: pre-wrap; background: #f8fafc; padding: 12px; border-radius: 8px; margin-top: 12px;"></pre>
-  </div>
+  <script>
+    let currentGrade = "ALL";
 
-  <div id="dashboard" class="card hidden">
-    <h3>O‘qituvchi va tahlil paneli</h3>
-    <p id="avgStat">Yuklanmoqda...</p>
-    <table>
-      <thead>
+    function filterGrade(grade, btn) {
+      currentGrade = grade;
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      document.querySelectorAll(".filterable").forEach(el => {
+        const g = el.getAttribute("data-grade") || "";
+        if (grade === "ALL" || g.includes(grade)) {
+          el.style.display = "";
+        } else {
+          el.style.display = "none";
+        }
+      });
+    }
+
+    function toggleSlides(idx) {
+      const box = document.getElementById("slides_" + idx);
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    function renderResults(rows) {
+      const tbody = document.getElementById("resultsBody");
+      tbody.innerHTML = rows.map(r => `
         <tr>
-          <th>O‘quvchi</th>
-          <th>Ball</th>
-          <th>Foiz</th>
-          <th>Vaqt</th>
+          <td>${r.student}</td>
+          <td>${r.grade}</td>
+          <td>${r.title}</td>
+          <td>${r.selected}</td>
+          <td>${r.correct ? "To‘g‘ri" : "Xato"}</td>
         </tr>
-      </thead>
-      <tbody id="resultsTable"></tbody>
-    </table>
-  </div>
-</div>
+      `).join("");
+    }
 
-<script>
-function showTab(tabId, btn) {
-  ['practice', 'tutor', 'dashboard'].forEach(id => document.getElementById(id).classList.add('hidden'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(tabId).classList.remove('hidden');
-  btn.classList.add('active');
-  if (tabId === 'dashboard') loadDashboard();
-}
+    async function submitAnswer(probId) {
+      const checked = document.querySelector(`input[name="prob_${probId}"]:checked`);
+      if (!checked) {
+        alert("Avval javob variantini tanlang.");
+        return;
+      }
+      const student = document.getElementById("studentName").value || "O‘quvchi";
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ student, problem_id: probId, selected: checked.value })
+      });
+      const data = await res.json();
+      const fb = document.getElementById("fb_" + probId);
+      fb.style.display = "block";
+      fb.textContent = (data.correct ? "To‘g‘ri javob! " : `Noto‘g‘ri. To‘g‘ri javob: ${data.answer}. `) + "\nYechim: " + data.solution;
+      if (data.results) renderResults(data.results);
+    }
 
-async function submitQuiz() {
-  const student_name = document.getElementById('studentName').value;
-  const answers = {};
-  document.querySelectorAll('input[type="radio"]:checked').forEach(el => {
-    const qid = el.name.replace('q_', '');
-    answers[qid] = el.value;
-  });
-
-  const res = await fetch('/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ student_name, answers })
-  });
-  const data = await res.json();
-
-  let html = `<h4>Natija: ${data.score} / ${data.total} (${data.percent}%)</h4>`;
-  data.details.forEach(d => {
-    html += `<p class="${d.correct ? 'ok' : 'bad'}">Savol #${d.id} (${d.topic}): ${d.correct ? 'To‘g‘ri' : 'Noto‘g‘ri (To‘g‘ri javob: ' + d.correct_answer + ')'}<br><small style="color:#334155;">Izoh: ${d.explanation}</small></p>`;
-  });
-  document.getElementById('quizResult').innerHTML = html;
-}
-
-async function askAI() {
-  const question = document.getElementById('aiQuestion').value;
-  const res = await fetch('/ask', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question })
-  });
-  const data = await res.json();
-  document.getElementById('aiReply').innerText = data.reply;
-}
-
-async function loadDashboard() {
-  const res = await fetch('/results');
-  const rows = await res.json();
-  const tbody = document.getElementById('resultsTable');
-  tbody.innerHTML = '';
-  if (!rows.length) {
-    document.getElementById('avgStat').innerText = 'Hozircha natijalar yo‘q.';
-    return;
-  }
-  let sum = 0;
-  rows.forEach(r => {
-    sum += r.percent;
-    tbody.innerHTML += `<tr><td>${r.student_name}</td><td>${r.score}/${r.total}</td><td>${r.percent}%</td><td>${r.time}</td></tr>`;
-  });
-  const avg = (sum / rows.length).toFixed(1);
-  document.getElementById('avgStat').innerHTML = `<strong>Jami urinishlar:</strong> ${rows.length} ta | <strong>O‘rtacha o‘zlashtirish:</strong> ${avg}%`;
-}
-</script>
+    async function askTutor() {
+      const prompt = document.getElementById("tutorPrompt").value;
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      const box = document.getElementById("tutorReply");
+      box.style.display = "block";
+      box.textContent = data.reply;
+    }
+  </script>
 </body>
 </html>
