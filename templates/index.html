@@ -135,7 +135,7 @@
       </div>
     </div>
 
-    <!-- 3. TAQDIMOTLAR -->
+    <!-- 3. TAQDIMOTLAR (.PPTX YUKLAB OLISH + KO'RISH) -->
     <div id="sec-presentations" class="section">
       <div class="card">
         <h2>Taqdimotlar ({{ presentations|length }} ta)</h2>
@@ -145,7 +145,10 @@
             <span class="badge">{{ pr.grade }}-sinf</span>
             <span class="badge">{{ pr.topic }}</span>
             <h3 style="margin:8px 0 8px; font-size:15px;">{{ pr.title }}</h3>
-            <button class="btn" onclick="openPresentationModal({{ loop.index0 }})">Taqdimotni ochish</button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn" onclick="openPresentationModal({{ loop.index0 }})">Slaydlarni ko‘rish</button>
+              <a class="btn btn-outline" href="/api/pptx/{{ pr.id }}">PPT yuklab olish (.pptx)</a>
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -177,7 +180,7 @@
     <div id="sec-tutor" class="section">
       <div class="card">
         <h2>AI Repetitor</h2>
-        <textarea id="tutorPrompt" rows="2" placeholder="Savol yozing..."></textarea>
+        <textarea id="tutorPrompt" rows="2" placeholder="Savol yoki masala yozing (masalan: 300 ning 20%i yoki 2x + 4 = 12)..."></textarea>
         <button class="btn" onclick="askTutor()">Tushuntirish</button>
         <div id="tutorReply" class="answer-box"></div>
       </div>
@@ -217,6 +220,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" onclick="prevSlide()">← Oldingi slayd</button>
+        <a id="presModalDownload" class="btn btn-outline" href="#">PPT yuklab olish (.pptx)</a>
         <button class="btn" onclick="nextSlide()">Keyingi slayd →</button>
       </div>
     </div>
@@ -268,164 +272,4 @@
         const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
         const pairs = {
           "ö": ["ў", "Ў"], "o‘": ["ў", "Ў"], "oʻ": ["ў", "Ў"], "o'": ["ў", "Ў"], "o’": ["ў", "Ў"],
-          "ğ": ["ғ", "Ғ"], "g‘": ["ғ", "Ғ"], "gʻ": ["ғ", "Ғ"], "g'": ["ғ", "Ғ"], "g’": ["ғ", "Ғ"],
-          "ş": ["ш", "Ш"], "sh": ["ш", "Ш"],
-          "ç": ["ч", "Ч"], "ch": ["ч", "Ч"],
-          "yo": ["ё", "Ё"], "yu": ["ю", "Ю"], "ya": ["я", "Я"], "ye": ["е", "Е"]
-        };
-        const p = pairs[low];
-        return p ? (isUp ? p[1] : p[0]) : m;
-      });
-      const map = {
-        a:"а",b:"б",d:"д",e:"э",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",
-        n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з","’":"ъ","'":"ъ","ʻ":"ъ","‘":"ъ",
-        A:"А",B:"Б",D:"Д",E:"Э",F:"Ф",G:"Г",H:"Ҳ",I:"И",J:"Ж",K:"К",L:"Л",M:"М",
-        N:"Н",O:"О",P:"П",Q:"Қ",R:"Р",S:"С",T:"Т",U:"У",V:"В",X:"Х",Y:"Й",Z:"З"
-      };
-      return s.split("").map(ch => map[ch] || ch).join("");
-    }
-
-    function cyrToLat(str) {
-      const map = {
-        "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z","и":"i","й":"y",
-        "к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f",
-        "х":"x","ц":"ts","ч":"ç","ш":"ş","щ":"şç","ъ":"'","ы":"i","ь":"","э":"e","ю":"yu","я":"ya",
-        "ў":"ö","қ":"q","ғ":"ğ","ҳ":"h",
-        "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Е":"E","Ё":"Yo","Ж":"J","З":"Z","И":"I","Й":"Y",
-        "К":"K","Л":"L","М":"M","Н":"N","О":"O","П":"P","Р":"R","С":"S","Т":"T","У":"U","Ф":"F",
-        "Х":"X","Ц":"Ts","Ч":"Ç","Ш":"Ş","Щ":"Şç","Ъ":"'","Ы":"I","Ь":"","Э":"E","Ю":"Yu","Я":"Ya",
-        "Ў":"Ö","Қ":"Q","Ғ":"Ğ","Ҳ":"H"
-      };
-      return str.split("").map(ch => map[ch] || ch).join("");
-    }
-
-    function applyScriptToDom(target) {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        if (!node.parentElement || ["SCRIPT","STYLE","INPUT","TEXTAREA"].includes(node.parentElement.tagName)) continue;
-        if (target === "cyr") {
-          node.nodeValue = latToCyr(node.nodeValue);
-        } else {
-          node.nodeValue = toNewLatin(cyrToLat(node.nodeValue));
-        }
-      }
-      currentScript = target;
-      document.getElementById("btnLatin").classList.toggle("active", target === "lat");
-      document.getElementById("btnCyr").classList.toggle("active", target === "cyr");
-    }
-
-    function setScript(target) {
-      if (currentScript === target) return;
-      applyScriptToDom(target);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      applyScriptToDom("lat");
-    });
-
-    function openSection(secId, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".btn-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById(secId).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    function filterGrade(grade, btn) {
-      document.querySelectorAll(".btn-light").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".filterable").forEach(el => {
-        const g = el.getAttribute("data-grade") || "";
-        el.style.display = (grade === "ALL" || g === grade) ? "" : "none";
-      });
-    }
-
-    function openPresentationModal(idx) {
-      activePresIdx = idx;
-      activeSlideIdx = 0;
-      renderSlideModal();
-      document.getElementById("presModal").classList.add("open");
-    }
-
-    function renderSlideModal() {
-      const pr = PRESENTATIONS_DATA[activePresIdx];
-      const slides = pr.slides || [];
-      document.getElementById("presModalTitle").textContent = maybeConvert(pr.title);
-      document.getElementById("presSlideCount").textContent = maybeConvert(`Slayd ${activeSlideIdx + 1} / ${slides.length}`);
-      document.getElementById("presSlideText").textContent = maybeConvert(slides[activeSlideIdx] || "");
-    }
-
-    function nextSlide() {
-      const slides = PRESENTATIONS_DATA[activePresIdx].slides || [];
-      if (slides.length > 0) {
-        activeSlideIdx = (activeSlideIdx + 1) % slides.length;
-        renderSlideModal();
-      }
-    }
-
-    function prevSlide() {
-      const slides = PRESENTATIONS_DATA[activePresIdx].slides || [];
-      if (slides.length > 0) {
-        activeSlideIdx = (activeSlideIdx - 1 + slides.length) % slides.length;
-        renderSlideModal();
-      }
-    }
-
-    function openVideoModal(idx) {
-      const v = VIDEOS_DATA[idx];
-      document.getElementById("vidModalTitle").textContent = maybeConvert(v.title);
-      document.getElementById("vidModalDesc").textContent = maybeConvert(v.desc);
-      document.getElementById("vidModalLink").href = v.url;
-      document.getElementById("vidModal").classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    async function checkItem(kind, itemId, radioName, outId) {
-      const checked = document.querySelector(`input[name="${radioName}"]:checked`);
-      if (!checked) {
-        alert(maybeConvert("Avval variantni tanlang — shundan keyin javob ko‘rinadi."));
-        return;
-      }
-      const student = document.getElementById("studentName").value || "O‘quvchi";
-      const res = await fetch("/api/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ student, kind, item_id: itemId, selected: checked.value })
-      });
-      const data = await res.json();
-      const box = document.getElementById(outId);
-      box.style.display = "block";
-      const statusText = data.correct ? "To‘g‘ri!" : `Noto‘g‘ri. Javob: ${data.answer}`;
-      const fullText = `${statusText}\nJavob: ${data.answer}\nYechim: ${data.explanation}`;
-      box.textContent = maybeConvert(fullText);
-
-      if (data.results) {
-        document.getElementById("resultsBody").innerHTML = data.results.map(r => {
-          const st = r.correct ? "To‘g‘ri" : "Xato";
-          return `<tr><td>${maybeConvert(r.student)}</td><td>${r.grade}</td><td>${maybeConvert(r.title)}</td><td>${maybeConvert(r.selected)}</td><td>${maybeConvert(st)}</td></tr>`;
-        }).join("");
-      }
-    }
-
-    async function askTutor() {
-      const prompt = document.getElementById("tutorPrompt").value;
-      const res = await fetch("/api/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt })
-      });
-      const data = await res.json();
-      const box = document.getElementById("tutorReply");
-      box.style.display = "block";
-      box.textContent = maybeConvert(data.reply);
-    }
-  </script>
-</body>
-</html>
+          "ğ": ["ғ", "
