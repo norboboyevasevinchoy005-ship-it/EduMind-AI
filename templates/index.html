@@ -27,6 +27,7 @@
     h2 { margin: 0 0 12px; font-size: 18px; }
     .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
     .item-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #f8fafc; }
+    .formula-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-weight: bold; color: #1e3a8a; font-size: 14px; }
     .opt { display: block; margin: 6px 0; cursor: pointer; font-size: 14px; }
     .answer-box { display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; white-space: pre-line; font-size: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -52,12 +53,13 @@
         <button class="btn btn-light" onclick="filterGrade('5-6', this)">5–6-sinf</button>
         <button class="btn btn-light" onclick="filterGrade('7-8', this)">7–8-sinf</button>
         <button class="btn btn-light" onclick="filterGrade('9-11', this)">9–11-sinf</button>
-        <button class="btn btn-outline active" id="btnLatin" onclick="setScript('lat')">Lotin (Yangi alifbo)</button>
+        <button class="btn btn-outline active" id="btnLatin" onclick="setScript('lat')">Lotin (ö, ğ, ş, ç)</button>
         <button class="btn btn-outline" id="btnCyr" onclick="setScript('cyr')">Кирилл</button>
       </div>
     </div>
     <div class="nav-row">
-      <button class="btn btn-tab active" onclick="openSection('sec-problems', this)">Masalalar ({{ problems|length }})</button>
+      <button class="btn btn-tab active" onclick="openSection('sec-theory', this)">Nazariya ({{ theory|length }})</button>
+      <button class="btn btn-tab" onclick="openSection('sec-problems', this)">Masalalar ({{ problems|length }})</button>
       <button class="btn btn-tab" onclick="openSection('sec-tests', this)">Testlar ({{ tests|length }})</button>
       <button class="btn btn-tab" onclick="openSection('sec-presentations', this)">Taqdimotlar ({{ presentations|length }})</button>
       <button class="btn btn-tab" onclick="openSection('sec-videos', this)">Videodarslar ({{ videos|length }})</button>
@@ -71,8 +73,26 @@
       <input id="studentName" type="text" placeholder="Ismingizni kiriting" />
     </div>
 
+    <!-- 0. NAZARIY QISM -->
+    <div id="sec-theory" class="section active">
+      <div class="card">
+        <h2>Mavzular bo‘yicha nazariy qism ({{ theory|length }} ta mavzu)</h2>
+        {% for th in theory %}
+        <div class="item-box filterable" data-grade="{{ th.grade }}">
+          <span class="badge">{{ th.grade }}-sinf</span>
+          <span class="badge">{{ th.program }}</span>
+          <span class="badge">{{ th.topic }}</span>
+          <h3 style="margin:8px 0 6px; font-size:16px;">{{ th.title }}</h3>
+          <p style="margin:0 0 8px;">{{ th.rule }}</p>
+          <div class="formula-box">Formula: {{ th.formula }}</div>
+          <p style="margin:0; font-size:14px; color:#334155;"><b>Eslatma:</b> {{ th.tip }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
     <!-- 1. MASALALAR -->
-    <div id="sec-problems" class="section active">
+    <div id="sec-problems" class="section">
       <div class="card">
         <h2>Masalalar ({{ problems|length }} ta)</h2>
         {% for p in problems %}
@@ -115,7 +135,7 @@
       </div>
     </div>
 
-    <!-- 3. TAQDIMOTLAR (25 TA) -->
+    <!-- 3. TAQDIMOTLAR -->
     <div id="sec-presentations" class="section">
       <div class="card">
         <h2>Taqdimotlar ({{ presentations|length }} ta)</h2>
@@ -132,7 +152,7 @@
       </div>
     </div>
 
-    <!-- 4. VIDEODARSLAR (25 TA) -->
+    <!-- 4. VIDEODARSLAR -->
     <div id="sec-videos" class="section">
       <div class="card">
         <h2>Videodarslar ({{ videos|length }} ta)</h2>
@@ -225,26 +245,33 @@
     let activePresIdx = 0;
     let activeSlideIdx = 0;
 
-    function openSection(secId, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".btn-tab").forEach(b => b.classList.remove("active"));
-      document.getElementById(secId).classList.add("active");
-      btn.classList.add("active");
+    function maybeConvert(text) {
+      return currentScript === "cyr" ? latToCyr(text) : toNewLatin(cyrToLat(text));
     }
 
-    function maybeConvert(text) {
-      return currentScript === "cyr" ? latToCyr(text) : cyrToLat(text);
+    function toNewLatin(str) {
+      let s = str.replace(/o['‘ʻ’]|g['‘ʻ’]|sh|ch/gi, m => {
+        const low = m.toLowerCase();
+        const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
+        if (low.startsWith("o")) return isUp ? "Ö" : "ö";
+        if (low.startsWith("g")) return isUp ? "Ğ" : "ğ";
+        if (low === "sh") return isUp ? "Ş" : "ş";
+        if (low === "ch") return isUp ? "Ç" : "ç";
+        return m;
+      });
+      return s.replace(/[’ʻ‘]/g, "'");
     }
 
     function latToCyr(str) {
-      let s = str.replace(/o['‘ʻ’]|g['‘ʻ’]|sh|ch|yo|yu|ya|ye/gi, m => {
+      let s = str.replace(/ö|ğ|ş|ç|o['‘ʻ’]|g['‘ʻ’]|sh|ch|yo|yu|ya|ye/gi, m => {
         const low = m.toLowerCase();
         const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
         const pairs = {
-          "o‘": ["ў", "Ў"], "oʻ": ["ў", "Ў"], "o'": ["ў", "Ў"], "o’": ["ў", "Ў"],
-          "g‘": ["ғ", "Ғ"], "gʻ": ["ғ", "Ғ"], "g'": ["ғ", "Ғ"], "g’": ["ғ", "Ғ"],
-          "sh": ["ш", "Ш"], "ch": ["ч", "Ч"], "yo": ["ё", "Ё"],
-          "yu": ["ю", "Ю"], "ya": ["я", "Я"], "ye": ["е", "Е"]
+          "ö": ["ў", "Ў"], "o‘": ["ў", "Ў"], "oʻ": ["ў", "Ў"], "o'": ["ў", "Ў"], "o’": ["ў", "Ў"],
+          "ğ": ["ғ", "Ғ"], "g‘": ["ғ", "Ғ"], "gʻ": ["ғ", "Ғ"], "g'": ["ғ", "Ғ"], "g’": ["ғ", "Ғ"],
+          "ş": ["ш", "Ш"], "sh": ["ш", "Ш"],
+          "ç": ["ч", "Ч"], "ch": ["ч", "Ч"],
+          "yo": ["ё", "Ё"], "yu": ["ю", "Ю"], "ya": ["я", "Я"], "ye": ["е", "Е"]
         };
         const p = pairs[low];
         return p ? (isUp ? p[1] : p[0]) : m;
@@ -262,27 +289,46 @@
       const map = {
         "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z","и":"i","й":"y",
         "к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f",
-        "х":"x","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"’","ы":"i","ь":"","э":"e","ю":"yu","я":"ya",
-        "ў":"o‘","қ":"q","ғ":"g‘","ҳ":"h",
+        "х":"x","ц":"ts","ч":"ç","ш":"ş","щ":"şç","ъ":"'","ы":"i","ь":"","э":"e","ю":"yu","я":"ya",
+        "ў":"ö","қ":"q","ғ":"ğ","ҳ":"h",
         "А":"A","Б":"B","В":"V","Г":"G","Д":"D","Е":"E","Ё":"Yo","Ж":"J","З":"Z","И":"I","Й":"Y",
         "К":"K","Л":"L","М":"M","Н":"N","О":"O","П":"P","Р":"R","С":"S","Т":"T","У":"U","Ф":"F",
-        "Х":"X","Ц":"Ts","Ч":"Ch","Ш":"Sh","Щ":"Shch","Ъ":"’","Ы":"I","Ь":"","Э":"E","Ю":"Yu","Я":"Ya",
-        "Ў":"O‘","Қ":"Q","Ғ":"G‘","Ҳ":"H"
+        "Х":"X","Ц":"Ts","Ч":"Ç","Ш":"Ş","Щ":"Şç","Ъ":"'","Ы":"I","Ь":"","Э":"E","Ю":"Yu","Я":"Ya",
+        "Ў":"Ö","Қ":"Q","Ғ":"Ğ","Ҳ":"H"
       };
       return str.split("").map(ch => map[ch] || ch).join("");
     }
 
-    function setScript(target) {
-      if (currentScript === target) return;
+    function applyScriptToDom(target) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         if (!node.parentElement || ["SCRIPT","STYLE","INPUT","TEXTAREA"].includes(node.parentElement.tagName)) continue;
-        node.nodeValue = target === "cyr" ? latToCyr(node.nodeValue) : cyrToLat(node.nodeValue);
+        if (target === "cyr") {
+          node.nodeValue = latToCyr(node.nodeValue);
+        } else {
+          node.nodeValue = toNewLatin(cyrToLat(node.nodeValue));
+        }
       }
       currentScript = target;
       document.getElementById("btnLatin").classList.toggle("active", target === "lat");
       document.getElementById("btnCyr").classList.toggle("active", target === "cyr");
+    }
+
+    function setScript(target) {
+      if (currentScript === target) return;
+      applyScriptToDom(target);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyScriptToDom("lat");
+    });
+
+    function openSection(secId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".btn-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById(secId).classList.add("active");
+      btn.classList.add("active");
     }
 
     function filterGrade(grade, btn) {
