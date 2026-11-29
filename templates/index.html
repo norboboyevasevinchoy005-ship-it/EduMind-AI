@@ -15,11 +15,14 @@
     .btn { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn:hover { background: #1d4ed8; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
-    .btn-light.active { background: #2563eb; color: #ffffff; }
+    .btn-light:hover { background: #cbd5e1; }
+    .btn-light.active, .btn-light.active:hover { background: #2563eb; color: #ffffff; }
     .btn-tab { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
-    .btn-tab.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .btn-tab:hover { background: #dbeafe; color: #1e40af; }
+    .btn-tab.active, .btn-tab.active:hover { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
     .btn-outline { background: #ffffff; color: #2563eb; border: 1px solid #2563eb; }
-    .btn-outline.active { background: #1d4ed8; color: #ffffff; }
+    .btn-outline:hover { background: #eff6ff; color: #1d4ed8; }
+    .btn-outline.active, .btn-outline.active:hover { background: #1d4ed8; color: #ffffff; }
     .container { max-width: 1060px; margin: 16px auto; padding: 0 14px; }
     .section { display: none; }
     .section.active { display: block; }
@@ -30,31 +33,42 @@
     .formula-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-weight: bold; color: #1e3a8a; font-size: 14px; }
     .opt { display: block; margin: 6px 0; cursor: pointer; font-size: 14px; }
     .answer-box { display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; white-space: pre-line; font-size: 14px; }
+    .answer-box.ok { background: #ecfdf5; border-left-color: #059669; }
+    .answer-box.bad { background: #fef2f2; border-left-color: #dc2626; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    input, textarea { width: 100%; padding: 9px; margin: 6px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; }
+    input, textarea { width: 100%; padding: 9px; margin: 6px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    input[type="radio"] { width: auto; margin: 0 6px 0 0; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     th, td { border: 1px solid #cbd5e1; padding: 7px; text-align: left; }
     th { background: #e2e8f0; }
+    .table-wrap { overflow-x: auto; }
 
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 999; justify-content: center; align-items: center; padding: 14px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: #ffffff; color: #0f172a; border-radius: 14px; max-width: 680px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .modal-backdrop.open { display: flex; animation: fadeIn .2s ease; }
+    .modal-card { background: #ffffff; color: #0f172a; border-radius: 14px; max-width: 680px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
     .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
     .slide-canvas { background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; padding: 22px; min-height: 160px; display: flex; flex-direction: column; justify-content: center; }
+    .slide-anim { animation: slideIn .35s ease; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; }
+    .video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #0f172a; margin-bottom: 12px; display: none; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+    #jsErr { position: fixed; left: 0; right: 0; bottom: 0; background: #b91c1c; color: #ffffff; font-size: 13px; padding: 8px 12px; z-index: 5000; display: none; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="top-row">
-      <div class="brand">EduMind AI</div>
+      <div class="brand" data-notr="1">EduMind AI</div>
       <div class="controls">
         <button class="btn btn-light active" onclick="filterGrade('ALL', this)">Barchasi</button>
         <button class="btn btn-light" onclick="filterGrade('5-6', this)">5–6-sinf</button>
         <button class="btn btn-light" onclick="filterGrade('7-8', this)">7–8-sinf</button>
         <button class="btn btn-light" onclick="filterGrade('9-11', this)">9–11-sinf</button>
-        <button class="btn btn-outline active" id="btnLatin" onclick="setScript('lat')">Lotin (ö, ğ, ş, ç)</button>
-        <button class="btn btn-outline" id="btnCyr" onclick="setScript('cyr')">Кирилл</button>
+        <button class="btn btn-outline active" id="btnLatin" data-notr="1" onclick="setScript('lat')">Lotin (ö, ğ, ş, ç)</button>
+        <button class="btn btn-outline" id="btnOld" data-notr="1" onclick="setScript('old')">Lotin (o‘, g‘, sh, ch)</button>
+        <button class="btn btn-outline" id="btnCyr" data-notr="1" onclick="setScript('cyr')">Кирилл</button>
       </div>
     </div>
     <div class="nav-row">
@@ -73,7 +87,6 @@
       <input id="studentName" type="text" placeholder="Ismingizni kiriting" />
     </div>
 
-    <!-- 0. NAZARIY QISM -->
     <div id="sec-theory" class="section active">
       <div class="card">
         <h2>Mavzular bo‘yicha nazariy qism ({{ theory|length }} ta mavzu)</h2>
@@ -91,7 +104,6 @@
       </div>
     </div>
 
-    <!-- 1. MASALALAR -->
     <div id="sec-problems" class="section">
       <div class="card">
         <h2>Masalalar ({{ problems|length }} ta)</h2>
@@ -114,7 +126,6 @@
       </div>
     </div>
 
-    <!-- 2. MAVZUGA MOS TESTLAR -->
     <div id="sec-tests" class="section">
       <div class="card">
         <h2>Mavzuga mos testlar ({{ tests|length }} ta)</h2>
@@ -135,7 +146,6 @@
       </div>
     </div>
 
-    <!-- 3. TAQDIMOTLAR (.PPTX YUKLAB OLISH + KO'RISH) -->
     <div id="sec-presentations" class="section">
       <div class="card">
         <h2>Taqdimotlar ({{ presentations|length }} ta)</h2>
@@ -146,8 +156,8 @@
             <span class="badge">{{ pr.topic }}</span>
             <h3 style="margin:8px 0 8px; font-size:15px;">{{ pr.title }}</h3>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn" onclick="openPresentationModal({{ loop.index0 }})">Slaydlarni ko‘rish</button>
-              <a class="btn btn-outline" href="/api/pptx/{{ pr.id }}">PPT yuklab olish (.pptx)</a>
+              <button class="btn" onclick="openPresentationModal({{ loop.index0 }})">Taqdimotni ko‘rish</button>
+              <a class="btn btn-outline pptx-link" data-id="{{ pr.id }}" href="/api/pptx/{{ pr.id }}">PPT yuklab olish (.pptx)</a>
             </div>
           </div>
           {% endfor %}
@@ -155,7 +165,6 @@
       </div>
     </div>
 
-    <!-- 4. VIDEODARSLAR -->
     <div id="sec-videos" class="section">
       <div class="card">
         <h2>Videodarslar ({{ videos|length }} ta)</h2>
@@ -176,38 +185,38 @@
       </div>
     </div>
 
-    <!-- 5. AI REPETITOR VA NATIJALAR -->
     <div id="sec-tutor" class="section">
       <div class="card">
         <h2>AI Repetitor</h2>
         <textarea id="tutorPrompt" rows="2" placeholder="Savol yoki masala yozing (masalan: 300 ning 20%i yoki 2x + 4 = 12)..."></textarea>
-        <button class="btn" onclick="askTutor()">Tushuntirish</button>
+        <button class="btn" id="tutorBtn" onclick="askTutor()">Tushuntirish</button>
         <div id="tutorReply" class="answer-box"></div>
       </div>
 
       <div class="card">
         <h2>Natijalar</h2>
-        <table>
-          <thead>
-            <tr><th>O‘quvchi</th><th>Sinf</th><th>Nomi</th><th>Javob</th><th>Holat</th></tr>
-          </thead>
-          <tbody id="resultsBody">
-            {% for r in results %}
-            <tr>
-              <td>{{ r.student }}</td>
-              <td>{{ r.grade }}</td>
-              <td>{{ r.title }}</td>
-              <td>{{ r.selected }}</td>
-              <td>{{ "To‘g‘ri" if r.correct else "Xato" }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>O‘quvchi</th><th>Sinf</th><th>Nomi</th><th>Javob</th><th>Holat</th></tr>
+            </thead>
+            <tbody id="resultsBody">
+              {% for r in results %}
+              <tr>
+                <td>{{ r.student }}</td>
+                <td>{{ r.grade }}</td>
+                <td>{{ r.title }}</td>
+                <td>{{ r.selected }}</td>
+                <td>{{ "To‘g‘ri" if r.correct else "Xato" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- TAQDIMOT MODALI -->
   <div id="presModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'presModal')">
     <div class="modal-card">
       <div class="modal-top">
@@ -216,60 +225,338 @@
       </div>
       <div class="slide-canvas">
         <div id="presSlideCount" style="font-size:12px; color:#1e40af; font-weight:bold; margin-bottom:8px;"></div>
-        <div id="presSlideText" style="font-size:18px; font-weight:bold;"></div>
+        <div id="presSlideText" style="font-size:18px; font-weight:bold; white-space:pre-line;"></div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-outline" onclick="prevSlide()">← Oldingi slayd</button>
+        <button class="btn btn-outline" onclick="prevSlide()">← Oldingi</button>
         <a id="presModalDownload" class="btn btn-outline" href="#">PPT yuklab olish (.pptx)</a>
-        <button class="btn" onclick="nextSlide()">Keyingi slayd →</button>
+        <button class="btn" onclick="nextSlide()">Keyingi →</button>
       </div>
     </div>
   </div>
 
-  <!-- VIDEODARS MODALI -->
   <div id="vidModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'vidModal')">
     <div class="modal-card">
       <div class="modal-top">
         <strong id="vidModalTitle">Videodars</strong>
         <button class="btn btn-light" onclick="closeModal('vidModal')">✕ Yopish</button>
       </div>
+      <iframe id="vidFrame" class="video-frame" title="Videodars" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <p id="vidModalDesc" style="margin:0 0 12px;"></p>
       <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px;">
-        <p style="margin:0 0 10px; font-size:14px;">Videodarsni YouTube’da to‘liq ekranda ko‘rish uchun quyidagi tugmani bosing:</p>
+        <p style="margin:0 0 10px; font-size:14px;">Video ochilmasa, uni YouTube’da to‘liq ekranda ko‘ring:</p>
         <a id="vidModalLink" class="btn" href="#" target="_blank" rel="noopener">Videodarsni YouTube’da ochish →</a>
       </div>
     </div>
   </div>
 
+  <div id="jsErr"></div>
+
+  <script type="application/json" id="presData">{{ presentations | tojson }}</script>
+  <script type="application/json" id="vidData">{{ videos | tojson }}</script>
+
+  <!-- 1-skript: bo‘limlar va filtr. Boshqa hech narsaga bog‘liq emas, shuning uchun har doim ishlaydi. -->
   <script>
-    const PRESENTATIONS_DATA = {{ presentations | tojson }};
-    const VIDEOS_DATA = {{ videos | tojson }};
+    window.addEventListener("error", function (e) {
+      var b = document.getElementById("jsErr");
+      if (!b) return;
+      b.style.display = "block";
+      b.textContent = "JS xato: " + e.message + " (qator " + e.lineno + ")";
+    });
 
-    let currentScript = "lat";
-    let activePresIdx = 0;
-    let activeSlideIdx = 0;
-
-    function maybeConvert(text) {
-      return currentScript === "cyr" ? latToCyr(text) : toNewLatin(cyrToLat(text));
+    function openSection(secId, btn) {
+      var sec = document.getElementById(secId);
+      if (!sec) return;
+      document.querySelectorAll(".section").forEach(function (s) { s.classList.remove("active"); });
+      document.querySelectorAll(".btn-tab").forEach(function (b) { b.classList.remove("active"); });
+      sec.classList.add("active");
+      if (btn) btn.classList.add("active");
+      window.scrollTo(0, 0);
     }
 
-    function toNewLatin(str) {
-      let s = str.replace(/o['‘ʻ’]|g['‘ʻ’]|sh|ch/gi, m => {
-        const low = m.toLowerCase();
-        const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
-        if (low.startsWith("o")) return isUp ? "Ö" : "ö";
-        if (low.startsWith("g")) return isUp ? "Ğ" : "ğ";
-        if (low === "sh") return isUp ? "Ş" : "ş";
-        if (low === "ch") return isUp ? "Ç" : "ç";
-        return m;
+    function filterGrade(grade, btn) {
+      document.querySelectorAll(".controls .btn-light").forEach(function (b) { b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".filterable").forEach(function (el) {
+        var g = el.getAttribute("data-grade") || "";
+        el.style.display = (grade === "ALL" || g === grade) ? "" : "none";
       });
-      return s.replace(/[’ʻ‘]/g, "'");
     }
 
-    function latToCyr(str) {
-      let s = str.replace(/ö|ğ|ş|ç|o['‘ʻ’]|g['‘ʻ’]|sh|ch|yo|yu|ya|ye/gi, m => {
-        const low = m.toLowerCase();
-        const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
-        const pairs = {
-          "ö": ["ў", "Ў"], "o‘": ["ў", "Ў"], "oʻ": ["ў", "Ў"], "o'": ["ў", "Ў"], "o’": ["ў", "Ў"],
-          "ğ": ["ғ", "
+    function closeModal(id) {
+      var m = document.getElementById(id);
+      if (m) m.classList.remove("open");
+      if (id === "vidModal") {
+        var f = document.getElementById("vidFrame");
+        if (f) { f.src = "about:blank"; f.style.display = "none"; }
+      }
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+  </script>
+
+  <!-- 2-skript: alifbo, taqdimot, video, javoblar, AI repetitor -->
+  <script>
+    function readJson(id) {
+      try { return JSON.parse(document.getElementById(id).textContent) || []; }
+      catch (e) { return []; }
+    }
+    var PRESENTATIONS_DATA = readJson("presData");
+    var VIDEOS_DATA = readJson("vidData");
+
+    var mode = "lat";            // lat = yangi lotin, old = eski lotin, cyr = kirill
+    try {
+      var saved = localStorage.getItem("edumind_alpha");
+      if (saved === "lat" || saved === "old" || saved === "cyr") mode = saved;
+    } catch (e) {}
+    var activePresIdx = 0;
+    var activeSlideIdx = 0;
+
+    /* ---------- Alifbo ---------- */
+    var LETTER = /[A-Za-zÖöĞğŞşÇç]/;
+
+    function toNewLatin(s) {
+      return String(s)
+        .replace(/([oOgG])['‘ʻ’]/g, function (m, c) { return { o: "ö", O: "Ö", g: "ğ", G: "Ğ" }[c]; })
+        .replace(/sh/g, "ş").replace(/S[hH]/g, "Ş")
+        .replace(/ch/g, "ç").replace(/C[hH]/g, "Ç");
+    }
+
+    var CYR = { "ö": "ў", "ğ": "ғ", "ş": "ш", "ç": "ч", a: "а", b: "б", d: "д", f: "ф", g: "г", h: "ҳ", i: "и", j: "ж",
+      k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", q: "қ", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", y: "й", z: "з" };
+
+    function latToCyr(text) {
+      var s = toNewLatin(text), out = "";
+      for (var i = 0; i < s.length; i++) {
+        var c = s[i], lo = c.toLowerCase(), up = c !== lo;
+        var n = s[i + 1] || "", nl = n.toLowerCase(), prev = s[i - 1] || "";
+        if (lo === "y" && (nl === "o" || nl === "u" || nl === "a" || nl === "e")) {
+          var m = { o: "ё", u: "ю", a: "я", e: "е" }[nl];
+          out += up ? m.toUpperCase() : m; i++; continue;
+        }
+        if (lo === "e") {
+          var e = LETTER.test(prev) ? "е" : "э";
+          out += up ? e.toUpperCase() : e; continue;
+        }
+        if ((c === "'" || c === "’" || c === "ʻ" || c === "‘") && LETTER.test(prev) && LETTER.test(n)) {
+          out += "ъ"; continue;
+        }
+        var r = CYR[lo];
+        out += r ? (up ? r.toUpperCase() : r) : c;
+      }
+      return out;
+    }
+
+    function conv(text) {
+      if (mode === "cyr") return latToCyr(text);
+      if (mode === "lat") return toNewLatin(text);
+      return String(text);
+    }
+    function maybeConvert(text) { return conv(text); }
+
+    var ORIG = new WeakMap();   // har bir matnning asl (eski lotin) ko‘rinishi — shuning uchun almashtirish yo‘qotishsiz
+
+    function apply(root) {
+      root = root || document.body;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "TEXTAREA") return NodeFilter.FILTER_REJECT;
+          if (p.closest("[data-notr]")) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        if (!ORIG.has(node)) ORIG.set(node, node.nodeValue);
+        var v = conv(ORIG.get(node));
+        if (v !== node.nodeValue) node.nodeValue = v;
+      });
+      var scope = root.querySelectorAll ? root.querySelectorAll("[placeholder]") : [];
+      Array.prototype.forEach.call(scope, function (el) {
+        if (!el.dataset.ph) el.dataset.ph = el.getAttribute("placeholder");
+        el.setAttribute("placeholder", conv(el.dataset.ph));
+      });
+    }
+
+    function setText(el, text) {
+      el.textContent = text;   // yangi matn tuguni — asl ko‘rinishi apply() da saqlanadi
+      apply(el);
+    }
+
+    function setScript(target) {
+      mode = target;
+      try { localStorage.setItem("edumind_alpha", target); } catch (e) {}
+      document.getElementById("btnLatin").classList.toggle("active", target === "lat");
+      document.getElementById("btnOld").classList.toggle("active", target === "old");
+      document.getElementById("btnCyr").classList.toggle("active", target === "cyr");
+      apply(document.body);
+      updatePptxLinks();
+      if (document.getElementById("presModal").classList.contains("open")) renderSlideModal();
+      if (document.getElementById("vidModal").classList.contains("open")) fillVideoModal();
+    }
+
+    function updatePptxLinks() {
+      document.querySelectorAll(".pptx-link").forEach(function (a) {
+        a.href = "/api/pptx/" + a.getAttribute("data-id") + "?a=" + mode;
+      });
+    }
+
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    /* ---------- Taqdimotlar ---------- */
+    function openPresentationModal(idx) {
+      activePresIdx = idx;
+      activeSlideIdx = 0;
+      renderSlideModal();
+      document.getElementById("presModal").classList.add("open");
+    }
+
+    function renderSlideModal() {
+      var pr = PRESENTATIONS_DATA[activePresIdx];
+      if (!pr) return;
+      var slides = pr.slides || [];
+      setText(document.getElementById("presModalTitle"), pr.title || "");
+      setText(document.getElementById("presSlideCount"), (activeSlideIdx + 1) + " / " + slides.length);
+      var box = document.getElementById("presSlideText");
+      setText(box, slides[activeSlideIdx] || "");
+      box.classList.remove("slide-anim"); void box.offsetWidth; box.classList.add("slide-anim");
+      document.getElementById("presModalDownload").href = "/api/pptx/" + pr.id + "?a=" + mode;
+    }
+
+    function nextSlide() {
+      var slides = (PRESENTATIONS_DATA[activePresIdx] || {}).slides || [];
+      if (slides.length) { activeSlideIdx = (activeSlideIdx + 1) % slides.length; renderSlideModal(); }
+    }
+    function prevSlide() {
+      var slides = (PRESENTATIONS_DATA[activePresIdx] || {}).slides || [];
+      if (slides.length) { activeSlideIdx = (activeSlideIdx - 1 + slides.length) % slides.length; renderSlideModal(); }
+    }
+    document.addEventListener("keydown", function (e) {
+      if (document.getElementById("presModal").classList.contains("open")) {
+        if (e.key === "ArrowRight") nextSlide();
+        else if (e.key === "ArrowLeft") prevSlide();
+        else if (e.key === "Escape") closeModal("presModal");
+      } else if (e.key === "Escape") closeModal("vidModal");
+    });
+
+    /* ---------- Videodarslar ---------- */
+    var activeVideoIdx = 0;
+    function ytId(url) {
+      var m = String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+    function openVideoModal(idx) {
+      activeVideoIdx = idx;
+      fillVideoModal();
+      document.getElementById("vidModal").classList.add("open");
+    }
+    function fillVideoModal() {
+      var v = VIDEOS_DATA[activeVideoIdx];
+      if (!v) return;
+      setText(document.getElementById("vidModalTitle"), v.title || "");
+      setText(document.getElementById("vidModalDesc"), v.desc || "");
+      document.getElementById("vidModalLink").href = v.url;
+      var id = ytId(v.url), f = document.getElementById("vidFrame");
+      if (id) {
+        var src = "https://www.youtube-nocookie.com/embed/" + id;
+        if (f.getAttribute("src") !== src) f.src = src;
+        f.style.display = "block";
+      } else {
+        f.src = "about:blank"; f.style.display = "none";
+      }
+    }
+
+    /* ---------- Javobni tekshirish ---------- */
+    async function checkItem(kind, itemId, radioName, outId) {
+      var checked = document.querySelector('input[name="' + radioName + '"]:checked');
+      if (!checked) {
+        alert(conv("Avval variantni tanlang — shundan keyin javob ko‘rinadi."));
+        return;
+      }
+      var student = document.getElementById("studentName").value || "O‘quvchi";
+      var box = document.getElementById(outId);
+      try {
+        var res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student: student, kind: kind, item_id: itemId, selected: checked.value })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        box.style.display = "block";
+        box.classList.toggle("ok", !!data.correct);
+        box.classList.toggle("bad", !data.correct);
+        var statusText = data.correct ? "To‘g‘ri!" : "Noto‘g‘ri.";
+        setText(box, statusText + "\nJavob: " + data.answer + "\nYechim: " + data.explanation);
+
+        if (data.results) renderResults(data.results);
+      } catch (err) {
+        box.style.display = "block";
+        box.classList.remove("ok"); box.classList.add("bad");
+        setText(box, "Server javob bermadi. Sayt uxlab qolgan bo‘lishi mumkin — 1 daqiqadan keyin qayta urinib ko‘ring.");
+      }
+    }
+
+    /* ---------- Natijalar (faqat shu o‘quvchiniki) ---------- */
+    function renderResults(rows) {
+      var body = document.getElementById("resultsBody");
+      body.innerHTML = (rows || []).map(function (r) {
+        return "<tr><td>" + esc(r.student) + "</td><td>" + esc(r.grade) + "</td><td>" + esc(r.title) +
+               "</td><td>" + esc(r.selected) + "</td><td>" + (r.correct ? "To‘g‘ri" : "Xato") + "</td></tr>";
+      }).join("");
+      apply(body);
+    }
+    async function loadResults() {
+      var name = document.getElementById("studentName").value.trim();
+      if (!name) { renderResults([]); return; }
+      try {
+        var res = await fetch("/api/results?student=" + encodeURIComponent(name));
+        var data = await res.json();
+        renderResults(data.results);
+      } catch (e) {}
+    }
+    document.getElementById("studentName").addEventListener("change", loadResults);
+
+    /* ---------- AI repetitor ---------- */
+    async function askTutor() {
+      var prompt = document.getElementById("tutorPrompt").value.trim();
+      var box = document.getElementById("tutorReply"), btn = document.getElementById("tutorBtn");
+      if (!prompt) return;
+      box.style.display = "block";
+      box.classList.remove("ok", "bad");
+      setText(box, "Javob tayyorlanmoqda...");
+      btn.disabled = true;
+      try {
+        var res = await fetch("/api/tutor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: prompt })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        setText(box, data.reply || "Javob topilmadi.");
+      } catch (err) {
+        box.classList.add("bad");
+        setText(box, "Server javob bermadi. Sayt uxlab qolgan bo‘lishi mumkin — 1 daqiqadan keyin qayta urinib ko‘ring.");
+      }
+      btn.disabled = false;
+    }
+
+    /* ---------- Boshlash ---------- */
+    document.getElementById("btnLatin").classList.toggle("active", mode === "lat");
+    document.getElementById("btnOld").classList.toggle("active", mode === "old");
+    document.getElementById("btnCyr").classList.toggle("active", mode === "cyr");
+    apply(document.body);
+    updatePptxLinks();
+  </script>
+</body>
+  </html>
