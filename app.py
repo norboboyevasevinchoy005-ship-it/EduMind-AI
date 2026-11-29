@@ -178,65 +178,93 @@ def build_100_tests():
     return tests
 
 
+def build_25_videos():
+    topics_by_grade = {
+        "5-6": [
+            ("Natural sonlar va amallar", "natural+sonlar+masalalar+matematika"),
+            ("Oddiy kasrlar ustida amallar", "oddiy+kasrlar+masalalar+matematika"),
+            ("O‘nli kasrlar va yaxlitlash", "onli+kasrlar+matematika+dars"),
+            ("Foizlarga oid matnli masalalar", "foiz+va+kasr+masalalar+matematika"),
+            ("To‘g‘ri to‘rtburchak yuzi va perimetri", "yuz+va+perimetr+masalalar+matematika"),
+            ("Hajm va o‘lchov birliklari", "hajm+va+olchov+birliklari+matematika"),
+            ("Harakatga doir sodda masalalar", "harakatga+doir+masalalar+matematika"),
+            ("Diagramma va jadvallar tahlili", "diagramma+va+jadvallar+matematika"),
+            ("TIMSS 5–6-sinf mantiqiy masalalar", "TIMSS+matematika+masalalar+5+sinf")
+        ],
+        "7-8": [
+            ("Chiziqli tenglamalar va sistemalar", "chiziqli+tenglamalar+sistemasi+matematika"),
+            ("Foiz o‘zgarishi va moliyaviy savodxonlik", "PISA+moliyaviy+savodxonlik+foizlar"),
+            ("Chiziqli funksiya va uning grafigi", "chiziqli+funksiya+grafigi+matematika"),
+            ("Uchburchaklar va burchaklar xossalari", "uchburchaklar+geometriya+masalalar"),
+            ("Pifagor teoremasi va amaliy masalalar", "Pifagor+teoremasi+masalalar+geometriya"),
+            ("Statistika: o‘rta arifmetik va mediana", "statistika+mediana+moda+matematika"),
+            ("Proporsiya va masshtab (PISA)", "proporsiya+va+masshtab+masalalar"),
+            ("Kvadrat ildiz va kvadrat tenglamalar", "kvadrat+tenglamalar+yechish+matematika")
+        ],
+        "9-11": [
+            ("Ehtimollik nazariyasi asoslari", "ehtimollik+nazariyasi+masalalar+matematika"),
+            ("Kombinatorika elementlari", "kombinatorika+masalalar+yechish+matematika"),
+            ("Kvadratik va darajali funksiyalar", "kvadratik+funksiya+grafigi+matematika"),
+            ("Arifmetik va geometrik progressiya", "progressiya+masalalar+yechish+matematika"),
+            ("Trigonometriya amaliy masalalarda", "trigonometriya+masalalar+matematika"),
+            ("Ko‘pyoqlar va aylanish jismlari hajmi", "stereometriya+hajm+masalalar+geometriya"),
+            ("PISA murakkab modellashtirish masalalari", "PISA+matematika+masalalar+yechish"),
+            ("TIMSS yuqori sinf tahliliy topshiriqlari", "TIMSS+matematika+masalalar")
+        ]
+    }
+    videos = []
+    grades = ["5-6", "7-8", "9-11"]
+    idx_map = {"5-6": 0, "7-8": 0, "9-11": 0}
+    for i in range(1, 26):
+        g = grades[(i - 1) % 3]
+        lst = topics_by_grade[g]
+        topic_name, query = lst[idx_map[g] % len(lst)]
+        idx_map[g] += 1
+        videos.append({
+            "id": i,
+            "grade": g,
+            "topic": topic_name,
+            "title": f"#{i}. {topic_name}",
+            "desc": f"{g}-sinf o‘quvchilari uchun «{topic_name}» mavzusida tushuntirish va namunaviy masalalar tahlili.",
+            "url": f"https://www.youtube.com/results?search_query={query}"
+        })
+    return videos
+
+
+def build_25_presentations():
+    themes = [
+        ("5-6", "Kasrlar va ulushlar", "Kasr tushunchasi, ulush topish va kundalik hayotdagi misollar"),
+        ("7-8", "Foizlar va bank hisob-kitoblari", "Chegirma, ustama va oddiy foiz masalalarini modellashtirish"),
+        ("9-11", "Ehtimollik va qaror qabul qilish", "Tasodifiy hodisalar ehtimoli va statistik xulosa chiqarish"),
+        ("5-6", "Geometrik shakllar yuzasi", "Murakkab shakllarni bo‘laklarga ajratib yuzasini hisoblash"),
+        ("7-8", "Chiziqli bog‘lanish va grafiklar", "Tariflar, harakat grafiklari va tenglama tuzish"),
+        ("9-11", "Funksiyalar va o‘zgarish tezligi", "Amaliy jarayonlarni funksiya yordamida tahlil qilish"),
+        ("5-6", "O‘lchov birliklari va masshtab", "Xarita va chizmalarda masofani aniq hisoblash"),
+        ("7-8", "Ma’lumotlar va diagrammalar", "Ustunli va doiraviy diagrammalardan ma’lumot o‘qish"),
+        ("9-11", "Progressiyalar va o‘sish modellari", "Ketma-ketliklar va iqtisodiy o‘sish masalalari")
+    ]
+    presentations = []
+    for i in range(1, 26):
+        g, topic, desc = themes[(i - 1) % len(themes)]
+        presentations.append({
+            "id": i,
+            "grade": g,
+            "topic": topic,
+            "title": f"#{i}. {g}-sinf taqdimoti: {topic}",
+            "slides": [
+                f"1-slayd ({g}-sinf): {topic} — mavzu maqsadi va hayotiy muammoli vaziyat",
+                f"2-slayd: Asosiy tushuncha — {desc}",
+                f"3-slayd: PISA/TIMSS formatidagi namunaviy masala va bosqichma-bosqich yechim",
+                f"4-slayd: Mustahkamlash savollari va o‘quvchilar uchun amaliy topshiriq"
+            ]
+        })
+    return presentations
+
+
 PROBLEMS = build_100_problems()
 TOPIC_TESTS = build_100_tests()
-
-VIDEO_LESSONS = [
-    {
-        "grade": "5-6",
-        "topic": "Kasrlar va foizlar",
-        "title": "Foiz va kasrga oid masalalarni yechish",
-        "desc": "Matnli masalalarni qisqa va aniq tahlil qilish bo‘yicha videodars.",
-        "url": "https://www.youtube.com/results?search_query=foiz+va+kasr+masalalar+matematika"
-    },
-    {
-        "grade": "7-8",
-        "topic": "Algebra va PISA",
-        "title": "PISA va TIMSS amaliy masalalari",
-        "desc": "Jadval, foiz va tenglama tuzish usullari.",
-        "url": "https://www.youtube.com/results?search_query=PISA+matematika+masalalar+yechish"
-    },
-    {
-        "grade": "9-11",
-        "topic": "Funksiyalar va ehtimollik",
-        "title": "Yuqori sinf uchun TIMSS va ehtimollik",
-        "desc": "Funksiyalar va ehtimollik masalalarini tahlil qilish.",
-        "url": "https://www.youtube.com/results?search_query=TIMSS+matematika+masalalar"
-    }
-]
-
-PRESENTATIONS = [
-    {
-        "grade": "5-6",
-        "topic": "Kasrlar va geometriya",
-        "title": "5–6-sinf taqdimoti: Kasr, foiz va yuza",
-        "slides": [
-            "1-slayd: Mavzu maqsadi va hayotiy bog‘lanish",
-            "2-slayd: Foiz va kasrni o‘zaro bog‘lash qoidalari",
-            "3-slayd: Murakkab shakllar yuzasini topish namunasi"
-        ]
-    },
-    {
-        "grade": "7-8",
-        "topic": "Algebra va ma’lumotlar",
-        "title": "7–8-sinf taqdimoti: Chiziqli bog‘lanish va foizlar",
-        "slides": [
-            "1-slayd: Hayotiy vaziyatdan matematik modelga",
-            "2-slayd: Tarif va foiz o‘zgarishlarini hisoblash",
-            "3-slayd: Mustahkamlash savollari"
-        ]
-    },
-    {
-        "grade": "9-11",
-        "topic": "Ehtimollik va funksiyalar",
-        "title": "9–11-sinf taqdimoti: Ehtimollik va funksiyalar",
-        "slides": [
-            "1-slayd: Ehtimollik tushunchasi va hisoblash usullari",
-            "2-slayd: Chiziqli funksiya grafigi va amaliy qo‘llanishi",
-            "3-slayd: Xalqaro baholash topshiriqlarini tahlil qilish"
-        ]
-    }
-]
+VIDEO_LESSONS = build_25_videos()
+PRESENTATIONS = build_25_presentations()
 
 
 def load_results():
