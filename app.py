@@ -1,6 +1,15 @@
+import io
 import json
 import os
-from flask import Flask, render_template, request, jsonify
+import re
+from flask import Flask, render_template, request, jsonify, send_file
+
+try:
+    from pptx import Presentation
+    from pptx.util import Inches, Pt
+    HAS_PPTX = True
+except Exception:
+    HAS_PPTX = False
 
 app = Flask(__name__)
 RESULTS_FILE = "results.json"
@@ -336,6 +345,49 @@ def save_results(data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def build_pptx_bytes(pres):
+    prs = Presentation()
+    blank = prs.slide_layouts[6]
+    for s_text in pres.get("slides", []):
+        slide = prs.slides.add_slide(blank)
+        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.5), Inches(8.6), Inches(0.8))
+        tf_title = title_box.text_frame
+        tf_title.word_wrap = True
+        p0 = tf_title.paragraphs[0]
+        p0.text = f"EduMind AI — {pres['title']}"
+        p0.font.size = Pt(16)
+        p0.font.bold = True
+
+        body_box = slide.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(8.4), Inches(4.2))
+        tf_body = body_box.text_frame
+        tf_body.word_wrap = True
+        p1 = tf_body.paragraphs[0]
+        p1.text = s_text
+        p1.font.size = Pt(24)
+        p1.font.bold = True
+
+    buf = io.BytesIO()
+    prs.save(buf)
+    buf.seek(0)
+    return buf
+
+
+@app.route("/api/pptx/<int:pres_id>")
+def download_pptx(pres_id):
+    pres = next((x for x in PRESENTATIONS if x["id"] == pres_id), None)
+    if not pres:
+        return jsonify({"error": "Taqdimot topilmadi"}), 404
+    if not HAS_PPTX:
+        return jsonify({"error": "python-pptx o‘rnatilmagan. requirements.txt ga python-pptx qo‘shing."}), 500
+    buf = build_pptx_bytes(pres)
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"EduMind_AI_Taqdimot_{pres_id}.pptx",
+        mimetype="application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    )
+
+
 @app.route("/")
 def index():
     return render_template(
@@ -383,10 +435,57 @@ def submit_answer():
     })
 
 
+def solve_tutor_prompt(text):
+    low = text.lower().strip()
+    if not low:
+        return "Masala matnini yoki matematik ifodani yozing (masalan: '240 ning 15%i', '2x + 6 = 18', '120 / 4 + 15'). Bosqichma-bosqich hisoblab beraman."
+
+    # 1. "A ning B%i"
+    m_pct = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:ning|dan)?\s*(\d+(?:[.,]\d+)?)\s*%", low)
+    if m_pct:
+        base = float(m_pct.group(1).replace(",", "."))
+        pct = float(m_pct.group(2).replace(",", "."))
+        val = base * pct / 100.0
+        val_str = f"{val:g}"
+        return f"1) {base:g} ning {pct:g}% ini topish uchun {base:g} × ({pct:g} / 100) qilamiz.\n2) Hisob: {val_str}.\nJavob: {val_str}."
+
+    # 2. Chiziqli tenglama ax + b = c yoki ax - b = c
+    m_eq = re.search(r"([+-]?\d*(?:[.,]\d+)?)\s*\*?\s*x\s*([+-]\s*\d+(?:[.,]\d+)?)?\s*=\s*([+-]?\d+(?:[.,]\d+)?)", low)
+    if m_eq:
+        a_raw = m_eq.group(1)
+        a = 1.0 if a_raw in ("", "+") else (-1.0 if a_raw == "-" else float(a_raw.replace(",", ".")))
+        b_raw = (m_eq.group(2) or "0").replace(" ", "").replace(",", ".")
+        b = float(b_raw)
+        c = float(m_eq.group(3).replace(",", "."))
+        if a != 0:
+            x_val = (c - b) / a
+            return f"1) Tenglama: {a:g}x + ({b:g}) = {c:g}\n2) {a:g}x = {c - b:g}\n3) x = {x_val:g}\nJavob: x = {x_val:g}."
+
+    # 3. Sof arifmetik ifoda
+    cleaned = low.replace("×", "*").replace("÷", "/").replace(":", "/").replace(",", ".")
+    if re.fullmatch(r"[0-9+\-*/().\s]+", cleaned) and re.search(r"\d", cleaned):
+        try:
+            ans_num = eval(cleaned, {"__builtins__": None}, {})
+            return f"1) Ifoda: {text.strip()}\n2) Hisoblash natijasi: {ans_num:g}\nJavob: {ans_num:g}."
+        except Exception:
+            pass
+
+    if "foiz" in low or "%" in low:
+        return "Foiz masalasi bo‘yicha:\n1) Butun miqdor 100% deb olinadi.\n2) p% ulushni topish uchun miqdorni p/100 ga ko‘paytiring.\n3) Qolgan qismni topish uchun umumiy miqdordan sarflangan qismni ayiring."
+    if "ehtimol" in low:
+        return "Ehtimollik bo‘yicha:\n1) Qulay holatlar soni (m) va barcha holatlar soni (N) ni aniqlang.\n2) P(A) = m / N formula bilan hisoblang.\n3) Ketma-ket tanlashda ehtimollarni ko‘paytiring."
+    if "tezlik" in low or "masofa" in low or "vaqt" in low:
+        return "Harakat masalasi bo‘yicha:\n1) Masofa S = v × t, tezlik v = S / t, vaqt t = S / v.\n2) Barcha qiymatlarni bir xil birlikka (km va soat, yoki m va sekund) keltiring.\n3) Formulaga qo‘yib hisoblang."
+
+    return f"«{text.strip()}» masalasini yechish tartibi:\n1) Berilgan sonlar va so‘ralayotgan kattalikni yozib oling.\n2) Bog‘lanish formula yoki tenglamasini tuzing.\n3) Oraliq hisobni tekshirib, yakuniy javobni o‘lchov birligi bilan yozing."
+
+
 @app.route("/api/tutor", methods=["POST"])
 def tutor():
     payload = request.get_json(silent=True) or {}
     text = (payload.get("prompt") or "").strip()
-    low = text.lower()
-    if not text:
-        reply = "Savol yoki masala matnini kiriting, bosqichma
+    return jsonify({"reply": solve_tutor_prompt(text)})
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
