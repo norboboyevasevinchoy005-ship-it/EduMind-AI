@@ -5,6 +5,59 @@ from flask import Flask, render_template, request, jsonify
 app = Flask(__name__)
 RESULTS_FILE = "results.json"
 
+THEORY_LESSONS = [
+    {
+        "id": 1,
+        "grade": "5-6",
+        "program": "PISA & TIMSS",
+        "topic": "Kasrlar va foizlar",
+        "title": "Kasr, ulush va foiz munosabati",
+        "rule": "Butun miqdor 100% (yoki 1 butun) deb qabul qilinadi. Sonning p% qismini topish uchun sonni p/100 ga ko‘paytiring; qismiga ko‘ra butunni topish uchun qismni (p/100) ga bo‘ling.",
+        "formula": "Qism = Butun × (p / 100)   |   Butun = Qism / (p / 100)",
+        "tip": "Ketma-ket foiz o‘zgarishida ikkinchi foiz avvalgi natijadan emas, balki yangi qolgan miqdordan hisoblanadi."
+    },
+    {
+        "id": 2,
+        "grade": "5-6",
+        "program": "PISA & TIMSS",
+        "topic": "O‘lchov va geometriya",
+        "title": "Perimetr, yuza va murakkab konturlar",
+        "rule": "Murakkab shakllarni sodda to‘g‘ri to‘rtburchak yoki kvadratlarga ajrating yoki tashqi shakldan ichki bo‘shliqni ayirib tashlang.",
+        "formula": "S_to‘g‘ri to‘rtburchak = a × b   |   P = 2(a + b)",
+        "tip": "Yo‘lakcha yoki hoshiya kengligi ikki tomondan qisqartirishini unutmang: yangi uzunlik = a - 2k."
+    },
+    {
+        "id": 3,
+        "grade": "7-8",
+        "program": "PISA & TIMSS",
+        "topic": "Algebra va tenglamalar",
+        "title": "Chiziqli model, tenglama va harakat",
+        "rule": "Noma’lum kattalikni x bilan belgilab, matndagi bog‘lanishni tenglama ko‘rinishiga keltiring. Bir xil o‘lchov birliklarida ishlang.",
+        "formula": "S = v × t   |   To‘lov = Boshlang‘ich + (Tarif × Miqdor)",
+        "tip": "Topilgan x qiymatini masala shartiga qo‘yib, mantiqan to‘g‘riligini tekshiring."
+    },
+    {
+        "id": 4,
+        "grade": "9-11",
+        "program": "PISA & TIMSS",
+        "topic": "Funksiyalar va modellashtirish",
+        "title": "Chiziqli bog‘lanish va grafik tahlil",
+        "rule": "y = kx + b ko‘rinishdagi bog‘lanishda b — boshlang‘ich qiymat (t = 0 da), k esa birlik vaqt yoki birlik o‘zgarishdagi o‘sish tezligidir.",
+        "formula": "y(t) = b + k·t   |   k = (y₂ - y₁) / (t₂ - t₁)",
+        "tip": "Grafik yoki jadvaldan qiymat o‘qiyotganda o‘qlar bo‘yicha shkala qadamiga e’tibor bering."
+    },
+    {
+        "id": 5,
+        "grade": "9-11",
+        "program": "PISA & TIMSS",
+        "topic": "Ehtimollik va statistika",
+        "title": "Ehtimollik va ketma-ket tanlash",
+        "rule": "Barcha teng imkoniyatli holatlar soni N va qulay holatlar soni m bo‘lsa, hodisa ehtimoli P(A) = m / N ga teng. Qaytarilmas tanlashda umumiy son har safar 1 taga kamayadi.",
+        "formula": "P(A) = m / N   |   0 ≤ P(A) ≤ 1",
+        "tip": "«Ikkalasi ham yaroqli» kabi ketma-ket holatlarda har bir bosqich ehtimolini ko‘paytiring."
+    }
+]
+
 BASE_PROBLEMS = [
     {
         "grade": "5-6",
@@ -29,7 +82,7 @@ BASE_PROBLEMS = [
     {
         "grade": "7-8",
         "program": "PISA",
-        "topic": "Ma’lumotlar va foizlar",
+        "topic": "Algebra va tenglamalar",
         "title": "Elektr energiyasi tejamkorligi",
         "question": "Oila kuniga o‘rtacha 12 kVt·soat elektr ishlatadi. Tarif 450 so‘m/kVt·soat. 30 kunlik oyda sarf 15% kamaytirilsa, oylik to‘lov qancha bo‘ladi?",
         "options": ["137 700 so‘m", "162 000 so‘m", "145 800 so‘m", "129 600 so‘m"],
@@ -59,7 +112,7 @@ BASE_PROBLEMS = [
     {
         "grade": "9-11",
         "program": "TIMSS",
-        "topic": "Funksiyalar va grafiklar",
+        "topic": "Funksiyalar va modellashtirish",
         "title": "Harorat grafigi",
         "question": "Suv harorati T(t) = 18 + 3.5t formula bo‘yicha o‘zgaradi (t — daqiqa). Qanday vaqtda harorat 53°C ga yetadi?",
         "options": ["10 daqiqa", "15 daqiqa", "12 daqiqa", "8 daqiqa"],
@@ -102,7 +155,7 @@ def build_100_problems():
             opts = [f"{dist} km", f"{dist - 15} km", f"{dist + 20} km", f"{speed * hours} km"]
             q = f"Avtobus {speed} km/soat tezlik bilan {hours} soat yurdi va keyin yana {extra} km yo‘l bosdi. Jami bosilgan masofani toping."
             sol = f"Asosiy masofa: {speed} * {hours} = {speed * hours} km. Jami: {speed * hours} + {extra} = {dist} km."
-            topic = "Algebra va harakat masalalari"
+            topic = "Algebra va tenglamalar"
             title = f"#{i}. Transport logistikasi ({prog})"
         else:
             good = 12 + (i % 6)
@@ -233,15 +286,15 @@ def build_25_videos():
 
 def build_25_presentations():
     themes = [
-        ("5-6", "Kasrlar va ulushlar", "Kasr tushunchasi, ulush topish va kundalik hayotdagi misollar"),
-        ("7-8", "Foizlar va bank hisob-kitoblari", "Chegirma, ustama va oddiy foiz masalalarini modellashtirish"),
-        ("9-11", "Ehtimollik va qaror qabul qilish", "Tasodifiy hodisalar ehtimoli va statistik xulosa chiqarish"),
-        ("5-6", "Geometrik shakllar yuzasi", "Murakkab shakllarni bo‘laklarga ajratib yuzasini hisoblash"),
-        ("7-8", "Chiziqli bog‘lanish va grafiklar", "Tariflar, harakat grafiklari va tenglama tuzish"),
-        ("9-11", "Funksiyalar va o‘zgarish tezligi", "Amaliy jarayonlarni funksiya yordamida tahlil qilish"),
-        ("5-6", "O‘lchov birliklari va masshtab", "Xarita va chizmalarda masofani aniq hisoblash"),
-        ("7-8", "Ma’lumotlar va diagrammalar", "Ustunli va doiraviy diagrammalardan ma’lumot o‘qish"),
-        ("9-11", "Progressiyalar va o‘sish modellari", "Ketma-ketliklar va iqtisodiy o‘sish masalalari")
+        ("5-6", "Kasrlar va foizlar", "Kasr tushunchasi, ulush topish va kundalik hayotdagi misollar"),
+        ("7-8", "Algebra va tenglamalar", "Chegirma, ustama va tenglama orqali modellashtirish"),
+        ("9-11", "Ehtimollik va statistika", "Tasodifiy hodisalar ehtimoli va statistik xulosa chiqarish"),
+        ("5-6", "O‘lchov va geometriya", "Murakkab shakllarni bo‘laklarga ajratib yuzasini hisoblash"),
+        ("7-8", "Algebra va tenglamalar", "Tariflar, harakat grafiklari va tenglama tuzish"),
+        ("9-11", "Funksiyalar va modellashtirish", "Amaliy jarayonlarni funksiya yordamida tahlil qilish"),
+        ("5-6", "O‘lchov va geometriya", "Xarita va chizmalarda masofani aniq hisoblash"),
+        ("7-8", "Algebra va tenglamalar", "Ustunli va doiraviy diagrammalardan ma’lumot o‘qish"),
+        ("9-11", "Funksiyalar va modellashtirish", "Ketma-ketliklar va iqtisodiy o‘sish masalalari")
     ]
     presentations = []
     for i in range(1, 26):
@@ -287,6 +340,7 @@ def save_results(data):
 def index():
     return render_template(
         "index.html",
+        theory=THEORY_LESSONS,
         problems=PROBLEMS,
         tests=TOPIC_TESTS,
         videos=VIDEO_LESSONS,
@@ -335,15 +389,4 @@ def tutor():
     text = (payload.get("prompt") or "").strip()
     low = text.lower()
     if not text:
-        reply = "Savol yoki masala matnini kiriting, bosqichma-bosqich tushuntirib beraman."
-    elif "foiz" in low or "%" in low:
-        reply = "Foiz masalalarida: 1) Butun miqdor 100% deb olinadi. 2) p% ni topish uchun sonni p/100 ga ko‘paytiring."
-    elif "ehtimol" in low:
-        reply = "Ehtimollik: Qulay holatlar sonini barcha mumkin bo‘lgan holatlar soniga bo‘ling."
-    else:
-        reply = f"«{text}» bo‘yicha: 1) Berilganlarni yozing. 2) Formula yoki tenglama tuzing. 3) Javobni tekshiring."
-    return jsonify({"reply": reply})
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+        reply = "Savol yoki masala matnini kiriting, bosqichma
