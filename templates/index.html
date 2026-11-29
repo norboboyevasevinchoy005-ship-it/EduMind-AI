@@ -7,15 +7,22 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
-    .topbar { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .topbar { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 12px 16px; }
+    .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .brand { font-size: 20px; font-weight: bold; color: #1d4ed8; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+    .btn { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn:hover { background: #1d4ed8; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-light.active { background: #2563eb; color: #ffffff; }
+    .btn-tab { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+    .btn-tab.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
     .btn-outline { background: #ffffff; color: #2563eb; border: 1px solid #2563eb; }
+    .btn-outline.active { background: #1d4ed8; color: #ffffff; }
     .container { max-width: 1060px; margin: 16px auto; padding: 0 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
     .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
     h2 { margin: 0 0 12px; font-size: 18px; }
     .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
@@ -23,22 +30,38 @@
     .opt { display: block; margin: 6px 0; cursor: pointer; font-size: 14px; }
     .answer-box { display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; white-space: pre-line; font-size: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .slide-box { display: none; margin-top: 8px; padding: 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
     input, textarea { width: 100%; padding: 9px; margin: 6px 0 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
     th, td { border: 1px solid #cbd5e1; padding: 7px; text-align: left; }
     th { background: #e2e8f0; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 999; justify-content: center; align-items: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #ffffff; color: #0f172a; border-radius: 14px; max-width: 680px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
+    .slide-canvas { background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; padding: 22px; min-height: 160px; display: flex; flex-direction: column; justify-content: center; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">EduMind AI</div>
-    <div class="controls">
-      <button class="btn btn-light active" onclick="filterGrade('ALL', this)">Barchasi</button>
-      <button class="btn btn-light" onclick="filterGrade('5-6', this)">5–6-sinf</button>
-      <button class="btn btn-light" onclick="filterGrade('7-8', this)">7–8-sinf</button>
-      <button class="btn btn-light" onclick="filterGrade('9-11', this)">9–11-sinf</button>
-      <button class="btn btn-outline" id="scriptToggleBtn" onclick="toggleScript()">Кириллчага o‘tkazish</button>
+    <div class="top-row">
+      <div class="brand">EduMind AI</div>
+      <div class="controls">
+        <button class="btn btn-light active" onclick="filterGrade('ALL', this)">Barchasi</button>
+        <button class="btn btn-light" onclick="filterGrade('5-6', this)">5–6-sinf</button>
+        <button class="btn btn-light" onclick="filterGrade('7-8', this)">7–8-sinf</button>
+        <button class="btn btn-light" onclick="filterGrade('9-11', this)">9–11-sinf</button>
+        <button class="btn btn-outline active" id="btnLatin" onclick="setScript('lat')">Lotin (Yangi alifbo)</button>
+        <button class="btn btn-outline" id="btnCyr" onclick="setScript('cyr')">Кирилл</button>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-tab active" onclick="openSection('sec-problems', this)">Masalalar ({{ problems|length }})</button>
+      <button class="btn btn-tab" onclick="openSection('sec-tests', this)">Testlar ({{ tests|length }})</button>
+      <button class="btn btn-tab" onclick="openSection('sec-presentations', this)">Taqdimotlar ({{ presentations|length }})</button>
+      <button class="btn btn-tab" onclick="openSection('sec-videos', this)">Videodarslar ({{ videos|length }})</button>
+      <button class="btn btn-tab" onclick="openSection('sec-tutor', this)">AI Repetitor va Natijalar</button>
     </div>
   </div>
 
@@ -48,129 +71,187 @@
       <input id="studentName" type="text" placeholder="Ismingizni kiriting" />
     </div>
 
-    <!-- MASALALAR (JAVOBI FAqat ISHLANGANDA KO'RINADI) -->
-    <div class="card">
-      <h2>Masalalar</h2>
-      {% for p in problems %}
-      <div class="item-box filterable" data-grade="{{ p.grade }}">
-        <span class="badge">{{ p.grade }}-sinf</span>
-        <span class="badge">{{ p.program }}</span>
-        <span class="badge">{{ p.topic }}</span>
-        <h3 style="margin:8px 0 6px; font-size:16px;">{{ p.title }}</h3>
-        <p style="margin:0 0 8px;">{{ p.question }}</p>
-        {% for opt in p.options %}
-        <label class="opt">
-          <input type="radio" name="prob_{{ p.id }}" value="{{ opt }}" /> {{ opt }}
-        </label>
-        {% endfor %}
-        <button class="btn" onclick="checkItem('problem', {{ p.id }}, 'prob_{{ p.id }}', 'ans_prob_{{ p.id }}')">Javob</button>
-        <div id="ans_prob_{{ p.id }}" class="answer-box"></div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <!-- MAVZUGA MOS TESTLAR -->
-    <div class="card">
-      <h2>Mavzuga mos testlar</h2>
-      {% for t in tests %}
-      <div class="item-box filterable" data-grade="{{ t.grade }}">
-        <span class="badge">{{ t.grade }}-sinf</span>
-        <span class="badge">{{ t.topic }}</span>
-        <p style="margin:8px 0; font-weight:bold;">{{ t.question }}</p>
-        {% for opt in t.options %}
-        <label class="opt">
-          <input type="radio" name="test_{{ t.id }}" value="{{ opt }}" /> {{ opt }}
-        </label>
-        {% endfor %}
-        <button class="btn" onclick="checkItem('test', {{ t.id }}, 'test_{{ t.id }}', 'ans_test_{{ t.id }}')">Javob</button>
-        <div id="ans_test_{{ t.id }}" class="answer-box"></div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <!-- TAQDIMOTLAR VA VIDEODARSLAR -->
-    <div class="card">
-      <h2>Taqdimotlar</h2>
-      <div class="grid-2">
-        {% for pr in presentations %}
-        <div class="item-box filterable" data-grade="{{ pr.grade }}">
-          <span class="badge">{{ pr.grade }}-sinf</span>
-          <span class="badge">{{ pr.topic }}</span>
-          <h3 style="margin:8px 0 6px; font-size:15px;">{{ pr.title }}</h3>
-          <button class="btn btn-outline" onclick="toggleBox('slide_{{ loop.index }}')">Taqdimotni ko‘rish</button>
-          <div id="slide_{{ loop.index }}" class="slide-box">
-            <ul style="margin:0; padding-left:18px;">
-              {% for s in pr.slides %}
-              <li>{{ s }}</li>
-              {% endfor %}
-            </ul>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Videodarslar</h2>
-      <div class="grid-2">
-        {% for v in videos %}
-        <div class="item-box filterable" data-grade="{{ v.grade }}">
-          <span class="badge">{{ v.grade }}-sinf</span>
-          <span class="badge">{{ v.topic }}</span>
-          <h3 style="margin:8px 0 6px; font-size:15px;">{{ v.title }}</h3>
-          <p style="margin:0 0 8px; font-size:14px;">{{ v.desc }}</p>
-          <a href="{{ v.url }}" target="_blank" rel="noopener" style="color:#2563eb; font-weight:bold; text-decoration:none;">Videodarsni ochish →</a>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <!-- AI REPETITOR VA NATIJALAR -->
-    <div class="card">
-      <h2>AI Repetitor</h2>
-      <textarea id="tutorPrompt" rows="2" placeholder="Savol yozing..."></textarea>
-      <button class="btn" onclick="askTutor()">Tushuntirish</button>
-      <div id="tutorReply" class="answer-box"></div>
-    </div>
-
-    <div class="card">
-      <h2>Natijalar</h2>
-      <table>
-        <thead>
-          <tr><th>O‘quvchi</th><th>Sinf</th><th>Nomi</th><th>Javob</th><th>Holat</th></tr>
-        </thead>
-        <tbody id="resultsBody">
-          {% for r in results %}
-          <tr>
-            <td>{{ r.student }}</td>
-            <td>{{ r.grade }}</td>
-            <td>{{ r.title }}</td>
-            <td>{{ r.selected }}</td>
-            <td>{{ "To‘g‘ri" if r.correct else "Xato" }}</td>
-          </tr>
+    <!-- 1. MASALALAR -->
+    <div id="sec-problems" class="section active">
+      <div class="card">
+        <h2>Masalalar ({{ problems|length }} ta)</h2>
+        {% for p in problems %}
+        <div class="item-box filterable" data-grade="{{ p.grade }}">
+          <span class="badge">{{ p.grade }}-sinf</span>
+          <span class="badge">{{ p.program }}</span>
+          <span class="badge">{{ p.topic }}</span>
+          <h3 style="margin:8px 0 6px; font-size:16px;">{{ p.title }}</h3>
+          <p style="margin:0 0 8px;">{{ p.question }}</p>
+          {% for opt in p.options %}
+          <label class="opt">
+            <input type="radio" name="prob_{{ p.id }}" value="{{ opt }}" /> {{ opt }}
+          </label>
           {% endfor %}
-        </tbody>
-      </table>
+          <button class="btn" onclick="checkItem('problem', {{ p.id }}, 'prob_{{ p.id }}', 'ans_prob_{{ p.id }}')">Javob</button>
+          <div id="ans_prob_{{ p.id }}" class="answer-box"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 2. MAVZUGA MOS TESTLAR -->
+    <div id="sec-tests" class="section">
+      <div class="card">
+        <h2>Mavzuga mos testlar ({{ tests|length }} ta)</h2>
+        {% for t in tests %}
+        <div class="item-box filterable" data-grade="{{ t.grade }}">
+          <span class="badge">{{ t.grade }}-sinf</span>
+          <span class="badge">{{ t.topic }}</span>
+          <p style="margin:8px 0; font-weight:bold;">{{ t.question }}</p>
+          {% for opt in t.options %}
+          <label class="opt">
+            <input type="radio" name="test_{{ t.id }}" value="{{ opt }}" /> {{ opt }}
+          </label>
+          {% endfor %}
+          <button class="btn" onclick="checkItem('test', {{ t.id }}, 'test_{{ t.id }}', 'ans_test_{{ t.id }}')">Javob</button>
+          <div id="ans_test_{{ t.id }}" class="answer-box"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 3. TAQDIMOTLAR (25 TA) -->
+    <div id="sec-presentations" class="section">
+      <div class="card">
+        <h2>Taqdimotlar ({{ presentations|length }} ta)</h2>
+        <div class="grid-2">
+          {% for pr in presentations %}
+          <div class="item-box filterable" data-grade="{{ pr.grade }}">
+            <span class="badge">{{ pr.grade }}-sinf</span>
+            <span class="badge">{{ pr.topic }}</span>
+            <h3 style="margin:8px 0 8px; font-size:15px;">{{ pr.title }}</h3>
+            <button class="btn" onclick="openPresentationModal({{ loop.index0 }})">Taqdimotni ochish</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. VIDEODARSLAR (25 TA) -->
+    <div id="sec-videos" class="section">
+      <div class="card">
+        <h2>Videodarslar ({{ videos|length }} ta)</h2>
+        <div class="grid-2">
+          {% for v in videos %}
+          <div class="item-box filterable" data-grade="{{ v.grade }}">
+            <span class="badge">{{ v.grade }}-sinf</span>
+            <span class="badge">{{ v.topic }}</span>
+            <h3 style="margin:8px 0 6px; font-size:15px;">{{ v.title }}</h3>
+            <p style="margin:0 0 10px; font-size:14px;">{{ v.desc }}</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn" onclick="openVideoModal({{ loop.index0 }})">Videoni ochish</button>
+              <a class="btn btn-outline" href="{{ v.url }}" target="_blank" rel="noopener">YouTube’da</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. AI REPETITOR VA NATIJALAR -->
+    <div id="sec-tutor" class="section">
+      <div class="card">
+        <h2>AI Repetitor</h2>
+        <textarea id="tutorPrompt" rows="2" placeholder="Savol yozing..."></textarea>
+        <button class="btn" onclick="askTutor()">Tushuntirish</button>
+        <div id="tutorReply" class="answer-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Natijalar</h2>
+        <table>
+          <thead>
+            <tr><th>O‘quvchi</th><th>Sinf</th><th>Nomi</th><th>Javob</th><th>Holat</th></tr>
+          </thead>
+          <tbody id="resultsBody">
+            {% for r in results %}
+            <tr>
+              <td>{{ r.student }}</td>
+              <td>{{ r.grade }}</td>
+              <td>{{ r.title }}</td>
+              <td>{{ r.selected }}</td>
+              <td>{{ "To‘g‘ri" if r.correct else "Xato" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAQDIMOT MODALI -->
+  <div id="presModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'presModal')">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong id="presModalTitle">Taqdimot</strong>
+        <button class="btn btn-light" onclick="closeModal('presModal')">✕ Yopish</button>
+      </div>
+      <div class="slide-canvas">
+        <div id="presSlideCount" style="font-size:12px; color:#1e40af; font-weight:bold; margin-bottom:8px;"></div>
+        <div id="presSlideText" style="font-size:18px; font-weight:bold;"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="prevSlide()">← Oldingi slayd</button>
+        <button class="btn" onclick="nextSlide()">Keyingi slayd →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEODARS MODALI -->
+  <div id="vidModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'vidModal')">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong id="vidModalTitle">Videodars</strong>
+        <button class="btn btn-light" onclick="closeModal('vidModal')">✕ Yopish</button>
+      </div>
+      <p id="vidModalDesc" style="margin:0 0 12px;"></p>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px;">
+        <p style="margin:0 0 10px; font-size:14px;">Videodarsni YouTube’da to‘liq ekranda ko‘rish uchun quyidagi tugmani bosing:</p>
+        <a id="vidModalLink" class="btn" href="#" target="_blank" rel="noopener">Videodarsni YouTube’da ochish →</a>
+      </div>
     </div>
   </div>
 
   <script>
-    let isCyrillic = false;
+    const PRESENTATIONS_DATA = {{ presentations | tojson }};
+    const VIDEOS_DATA = {{ videos | tojson }};
+
+    let currentScript = "lat";
+    let activePresIdx = 0;
+    let activeSlideIdx = 0;
+
+    function openSection(secId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".btn-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById(secId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function maybeConvert(text) {
+      return currentScript === "cyr" ? latToCyr(text) : cyrToLat(text);
+    }
 
     function latToCyr(str) {
-      let s = str.replace(/o‘|oʻ|g‘|gʻ|sh|ch|yo|yu|ya|ye/gi, m => ({
-        "o‘":"ў","oʻ":"ў","O‘":"Ў","Oʻ":"Ў",
-        "g‘":"ғ","gʻ":"ғ","G‘":"Ғ","Gʻ":"Ғ",
-        "sh":"ш","Sh":"Ш","SH":"Ш",
-        "ch":"ч","Ch":"Ч","CH":"Ч",
-        "yo":"ё","Yo":"Ё","YO":"Ё",
-        "yu":"ю","Yu":"Ю","YU":"Ю",
-        "ya":"я","Ya":"Я","YA":"Я",
-        "ye":"е","Ye":"Е"
-      }[m] || m));
+      let s = str.replace(/o['‘ʻ’]|g['‘ʻ’]|sh|ch|yo|yu|ya|ye/gi, m => {
+        const low = m.toLowerCase();
+        const isUp = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
+        const pairs = {
+          "o‘": ["ў", "Ў"], "oʻ": ["ў", "Ў"], "o'": ["ў", "Ў"], "o’": ["ў", "Ў"],
+          "g‘": ["ғ", "Ғ"], "gʻ": ["ғ", "Ғ"], "g'": ["ғ", "Ғ"], "g’": ["ғ", "Ғ"],
+          "sh": ["ш", "Ш"], "ch": ["ч", "Ч"], "yo": ["ё", "Ё"],
+          "yu": ["ю", "Ю"], "ya": ["я", "Я"], "ye": ["е", "Е"]
+        };
+        const p = pairs[low];
+        return p ? (isUp ? p[1] : p[0]) : m;
+      });
       const map = {
         a:"а",b:"б",d:"д",e:"э",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",
-        n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з","’":"ъ","'":"ъ",
+        n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з","’":"ъ","'":"ъ","ʻ":"ъ","‘":"ъ",
         A:"А",B:"Б",D:"Д",E:"Э",F:"Ф",G:"Г",H:"Ҳ",I:"И",J:"Ж",K:"К",L:"Л",M:"М",
         N:"Н",O:"О",P:"П",Q:"Қ",R:"Р",S:"С",T:"Т",U:"У",V:"В",X:"Х",Y:"Й",Z:"З"
       };
@@ -191,19 +272,17 @@
       return str.split("").map(ch => map[ch] || ch).join("");
     }
 
-    function convertDom(toCyr) {
+    function setScript(target) {
+      if (currentScript === target) return;
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         if (!node.parentElement || ["SCRIPT","STYLE","INPUT","TEXTAREA"].includes(node.parentElement.tagName)) continue;
-        node.nodeValue = toCyr ? latToCyr(node.nodeValue) : cyrToLat(node.nodeValue);
+        node.nodeValue = target === "cyr" ? latToCyr(node.nodeValue) : cyrToLat(node.nodeValue);
       }
-      document.getElementById("scriptToggleBtn").textContent = toCyr ? "Lotinchaga o‘tkazish" : "Кириллчага o‘tkazish";
-    }
-
-    function toggleScript() {
-      isCyrillic = !isCyrillic;
-      convertDom(isCyrillic);
+      currentScript = target;
+      document.getElementById("btnLatin").classList.toggle("active", target === "lat");
+      document.getElementById("btnCyr").classList.toggle("active", target === "cyr");
     }
 
     function filterGrade(grade, btn) {
@@ -215,15 +294,57 @@
       });
     }
 
-    function toggleBox(id) {
-      const el = document.getElementById(id);
-      el.style.display = (el.style.display === "block") ? "none" : "block";
+    function openPresentationModal(idx) {
+      activePresIdx = idx;
+      activeSlideIdx = 0;
+      renderSlideModal();
+      document.getElementById("presModal").classList.add("open");
+    }
+
+    function renderSlideModal() {
+      const pr = PRESENTATIONS_DATA[activePresIdx];
+      const slides = pr.slides || [];
+      document.getElementById("presModalTitle").textContent = maybeConvert(pr.title);
+      document.getElementById("presSlideCount").textContent = maybeConvert(`Slayd ${activeSlideIdx + 1} / ${slides.length}`);
+      document.getElementById("presSlideText").textContent = maybeConvert(slides[activeSlideIdx] || "");
+    }
+
+    function nextSlide() {
+      const slides = PRESENTATIONS_DATA[activePresIdx].slides || [];
+      if (slides.length > 0) {
+        activeSlideIdx = (activeSlideIdx + 1) % slides.length;
+        renderSlideModal();
+      }
+    }
+
+    function prevSlide() {
+      const slides = PRESENTATIONS_DATA[activePresIdx].slides || [];
+      if (slides.length > 0) {
+        activeSlideIdx = (activeSlideIdx - 1 + slides.length) % slides.length;
+        renderSlideModal();
+      }
+    }
+
+    function openVideoModal(idx) {
+      const v = VIDEOS_DATA[idx];
+      document.getElementById("vidModalTitle").textContent = maybeConvert(v.title);
+      document.getElementById("vidModalDesc").textContent = maybeConvert(v.desc);
+      document.getElementById("vidModalLink").href = v.url;
+      document.getElementById("vidModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
     }
 
     async function checkItem(kind, itemId, radioName, outId) {
       const checked = document.querySelector(`input[name="${radioName}"]:checked`);
       if (!checked) {
-        alert("Avval variantni tanlang — shundan keyin javob ko‘rinadi.");
+        alert(maybeConvert("Avval variantni tanlang — shundan keyin javob ko‘rinadi."));
         return;
       }
       const student = document.getElementById("studentName").value || "O‘quvchi";
@@ -237,12 +358,12 @@
       box.style.display = "block";
       const statusText = data.correct ? "To‘g‘ri!" : `Noto‘g‘ri. Javob: ${data.answer}`;
       const fullText = `${statusText}\nJavob: ${data.answer}\nYechim: ${data.explanation}`;
-      box.textContent = isCyrillic ? latToCyr(fullText) : fullText;
+      box.textContent = maybeConvert(fullText);
 
       if (data.results) {
         document.getElementById("resultsBody").innerHTML = data.results.map(r => {
           const st = r.correct ? "To‘g‘ri" : "Xato";
-          return `<tr><td>${isCyrillic ? latToCyr(r.student) : r.student}</td><td>${r.grade}</td><td>${isCyrillic ? latToCyr(r.title) : r.title}</td><td>${isCyrillic ? latToCyr(r.selected) : r.selected}</td><td>${isCyrillic ? latToCyr(st) : st}</td></tr>`;
+          return `<tr><td>${maybeConvert(r.student)}</td><td>${r.grade}</td><td>${maybeConvert(r.title)}</td><td>${maybeConvert(r.selected)}</td><td>${maybeConvert(st)}</td></tr>`;
         }).join("");
       }
     }
@@ -257,7 +378,7 @@
       const data = await res.json();
       const box = document.getElementById("tutorReply");
       box.style.display = "block";
-      box.textContent = isCyrillic ? latToCyr(data.reply) : data.reply;
+      box.textContent = maybeConvert(data.reply);
     }
   </script>
 </body>
