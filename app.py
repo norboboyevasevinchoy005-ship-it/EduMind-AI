@@ -5,9 +5,8 @@ from flask import Flask, render_template, request, jsonify
 app = Flask(__name__)
 RESULTS_FILE = "results.json"
 
-PROBLEMS = [
+BASE_PROBLEMS = [
     {
-        "id": 1,
         "grade": "5-6",
         "program": "TIMSS",
         "topic": "Kasrlar va foizlar",
@@ -15,10 +14,9 @@ PROBLEMS = [
         "question": "Dilnoza 240 betlik kitobning birinchi kuni 25% ini, ikkinchi kuni qolgan qismining 1/3 qismini o‘qidi. U yana necha bet o‘qishi kerak?",
         "options": ["100 bet", "120 bet", "140 bet", "60 bet"],
         "answer": "120 bet",
-        "solution": "1-kun: 240 ning 25% = 60 bet. Qoldi: 180 bet. 2-kun: 180 / 3 = 60 bet. Jami 120 bet o‘qildi, yana 120 bet qoldi."
+        "solution": "1-kun: 240 * 0.25 = 60 bet. Qoldi: 180 bet. 2-kun: 180 / 3 = 60 bet. Yana 120 bet qoldi."
     },
     {
-        "id": 2,
         "grade": "5-6",
         "program": "PISA",
         "topic": "O‘lchov va geometriya",
@@ -26,10 +24,9 @@ PROBLEMS = [
         "question": "To‘rtburchak maydonning o‘lchamlari 30 m va 20 m. Ichki tomondan kengligi 2 m bo‘lgan yo‘lakcha o‘tkazildi. Yo‘lakchaning yuzasi necha m²?",
         "options": ["184 m²", "200 m²", "96 m²", "176 m²"],
         "answer": "184 m²",
-        "solution": "Katta yuza: 30 * 20 = 600 m². Ichki o‘lchamlar: 26 m va 16 m, yuzasi: 26 * 16 = 416 m². Yo‘lakcha: 600 - 416 = 184 m²."
+        "solution": "Katta yuza: 600 m². Ichki o‘lchamlar: 26 m va 16 m, yuzasi: 416 m². Yo‘lakcha: 600 - 416 = 184 m²."
     },
     {
-        "id": 3,
         "grade": "7-8",
         "program": "PISA",
         "topic": "Ma’lumotlar va foizlar",
@@ -37,10 +34,9 @@ PROBLEMS = [
         "question": "Oila kuniga o‘rtacha 12 kVt·soat elektr ishlatadi. Tarif 450 so‘m/kVt·soat. 30 kunlik oyda sarf 15% kamaytirilsa, oylik to‘lov qancha bo‘ladi?",
         "options": ["137 700 so‘m", "162 000 so‘m", "145 800 so‘m", "129 600 so‘m"],
         "answer": "137 700 so‘m",
-        "solution": "30 kunda: 12 * 30 = 360 kVt·soat. 15% kamaygach: 360 * 0.85 = 306 kVt·soat. To‘lov: 306 * 450 = 137 700 so‘m."
+        "solution": "30 kunda: 360 kVt·soat. 15% kamaygach: 306 kVt·soat. To‘lov: 306 * 450 = 137 700 so‘m."
     },
     {
-        "id": 4,
         "grade": "7-8",
         "program": "TIMSS",
         "topic": "Algebra va tenglamalar",
@@ -51,7 +47,6 @@ PROBLEMS = [
         "solution": "8000 + 2500 * x = 28000 => 2500 * x = 20000 => x = 8 km."
     },
     {
-        "id": 5,
         "grade": "9-11",
         "program": "PISA",
         "topic": "Ehtimollik va statistika",
@@ -59,10 +54,9 @@ PROBLEMS = [
         "question": "Qutida 20 ta detal bor, 4 tasi yaroqsiz. Tasodifiy olingan 2 ta detalning ikkalasi ham yaroqli bo‘lish ehtimoli qanday?",
         "options": ["12/19", "16/25", "4/5", "3/10"],
         "answer": "12/19",
-        "solution": "Yaroqli detallar 16 ta. P = (16/20) * (15/19) = 60/95 = 12/19."
+        "solution": "Yaroqli detallar 16 ta. P = (16/20) * (15/19) = 12/19."
     },
     {
-        "id": 6,
         "grade": "9-11",
         "program": "TIMSS",
         "topic": "Funksiyalar va grafiklar",
@@ -74,35 +68,118 @@ PROBLEMS = [
     }
 ]
 
-TOPIC_TESTS = [
-    {
-        "id": 101,
-        "grade": "5-6",
-        "topic": "Kasrlar va foizlar",
-        "question": "Sonning 20% i 30 ga teng bo‘lsa, shu sonni toping.",
-        "options": ["120", "150", "180", "90"],
-        "answer": "150",
-        "explanation": "0.20 * x = 30 => x = 30 / 0.20 = 150."
-    },
-    {
-        "id": 102,
-        "grade": "7-8",
-        "topic": "Algebra va tenglamalar",
-        "question": "3(x - 4) = 15 tenglamaning ildizini toping.",
-        "options": ["9", "7", "5", "1"],
-        "answer": "9",
-        "explanation": "x - 4 = 5 => x = 9."
-    },
-    {
-        "id": 103,
-        "grade": "9-11",
-        "topic": "Ehtimollik va statistika",
-        "question": "Tangani 1 marta tashlaganda gerb tushish ehtimoli nechaga teng?",
-        "options": ["1/2", "1/3", "1/4", "1"],
-        "answer": "1/2",
-        "explanation": "Qulay holat 1 ta, jami holat 2 ta => 1/2."
-    }
-]
+
+def build_100_problems():
+    items = []
+    for idx, bp in enumerate(BASE_PROBLEMS, start=1):
+        row = dict(bp)
+        row["id"] = idx
+        row["title"] = f"#{idx}. {bp['title']}"
+        items.append(row)
+
+    grades = ["5-6", "7-8", "9-11"]
+    programs = ["PISA", "TIMSS"]
+
+    for i in range(len(items) + 1, 101):
+        g = grades[(i - 1) % 3]
+        prog = programs[i % 2]
+        if g == "5-6":
+            total = 120 + (i % 8) * 30
+            pct = 20 + (i % 4) * 5
+            ans_val = total - (total * pct // 100)
+            ans = f"{ans_val} bet"
+            opts = [f"{ans_val} bet", f"{ans_val + 15} bet", f"{ans_val - 10} bet", f"{total * pct // 100} bet"]
+            q = f"Kutubxonadagi {total} betlik qo‘llanmaning {pct}% qismi o‘qib chiqildi. Yana necha bet o‘qilmagan qoldi?"
+            sol = f"O‘qilgan qism: {total} * {pct}% = {total * pct // 100} bet. Qolgani: {total} - {total * pct // 100} = {ans_val} bet."
+            topic = "Kasrlar va foizlar"
+            title = f"#{i}. O‘quv rejasi tahlili ({prog})"
+        elif g == "7-8":
+            speed = 45 + (i % 5) * 5
+            hours = 2 + (i % 4)
+            extra = 15 + (i % 3) * 10
+            dist = speed * hours + extra
+            ans = f"{dist} km"
+            opts = [f"{dist} km", f"{dist - 15} km", f"{dist + 20} km", f"{speed * hours} km"]
+            q = f"Avtobus {speed} km/soat tezlik bilan {hours} soat yurdi va keyin yana {extra} km yo‘l bosdi. Jami bosilgan masofani toping."
+            sol = f"Asosiy masofa: {speed} * {hours} = {speed * hours} km. Jami: {speed * hours} + {extra} = {dist} km."
+            topic = "Algebra va harakat masalalari"
+            title = f"#{i}. Transport logistikasi ({prog})"
+        else:
+            good = 12 + (i % 6)
+            bad = 3 + (i % 3)
+            total_p = good + bad
+            k = 2 + (i % 4)
+            b0 = 10 + (i % 5) * 2
+            t_val = 4 + (i % 5)
+            res_y = b0 + k * t_val
+            ans = f"{res_y}"
+            opts = [f"{res_y}", f"{res_y + k}", f"{res_y - k}", f"{b0 * t_val}"]
+            q = f"Tajribada jarayon ko‘rsatkichi y(t) = {b0} + {k}t chiziqli qonuniyat bilan o‘zgaradi (jami {total_p} ta o‘lchov ichida {good} tasi me’yorda). t = {t_val} bo‘lganda y(t) qiymatini toping."
+            sol = f"t = {t_val} ni formulaga qo‘yamiz: y({t_val}) = {b0} + {k} * {t_val} = {res_y}."
+            topic = "Funksiyalar va modellashtirish"
+            title = f"#{i}. Eksperiment modeli ({prog})"
+
+        items.append({
+            "id": i,
+            "grade": g,
+            "program": prog,
+            "topic": topic,
+            "title": title,
+            "question": q,
+            "options": opts,
+            "answer": ans,
+            "solution": sol
+        })
+    return items
+
+
+def build_100_tests():
+    tests = []
+    grades = ["5-6", "7-8", "9-11"]
+    for i in range(1, 101):
+        g = grades[(i - 1) % 3]
+        tid = 1000 + i
+        if g == "5-6":
+            a = 15 + (i % 9) * 5
+            b = 4 + (i % 5)
+            ans = str(a * b)
+            opts = [ans, str(a * b + 10), str(a * b - 5), str(a + b)]
+            q = f"[Test #{i}] To‘g‘ri to‘rtburchakning bo‘yi {a} sm, eni {b} sm. Uning yuzasini (sm²) toping."
+            exp = f"S = a * b = {a} * {b} = {ans} sm²."
+            topic = "O‘lchov va geometriya"
+        elif g == "7-8":
+            x_val = 3 + (i % 8)
+            k = 2 + (i % 4)
+            c = 5 + (i % 7)
+            rhs = k * x_val + c
+            ans = str(x_val)
+            opts = [ans, str(x_val + 1), str(x_val - 1), str(rhs)]
+            q = f"[Test #{i}] {k}x + {c} = {rhs} tenglamaning ildizini toping."
+            exp = f"{k}x = {rhs} - {c} = {k * x_val} => x = {x_val}."
+            topic = "Algebra va tenglamalar"
+        else:
+            p_num = 1 + (i % 4)
+            p_den = 5 + (i % 5)
+            ans = f"{p_num}/{p_den}"
+            opts = [ans, f"{p_den - p_num}/{p_den}", f"1/{p_den}", f"{p_num}/{p_den + 1}"]
+            q = f"[Test #{i}] {p_den} ta bir xil kartochkadan {p_num} tasi yutuqli. Tasodifiy olingan 1 ta kartochkaning yutuqli chiqish ehtimoli qanday?"
+            exp = f"P = {p_num} / {p_den}."
+            topic = "Ehtimollik va statistika"
+
+        tests.append({
+            "id": tid,
+            "grade": g,
+            "topic": topic,
+            "question": q,
+            "options": opts,
+            "answer": ans,
+            "explanation": exp
+        })
+    return tests
+
+
+PROBLEMS = build_100_problems()
+TOPIC_TESTS = build_100_tests()
 
 VIDEO_LESSONS = [
     {
